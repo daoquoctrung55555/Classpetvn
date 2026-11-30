@@ -4843,7 +4843,7 @@ function setStudentMapTransform(){const world=document.querySelector('#studentMa
 function renderStudentClassPetMap(){
  const host=document.getElementById('studentMapWorldHost');if(!host)return;
  let world=host.querySelector('.classpet-map-world');
- if(!world){const source=document.getElementById('classPetMapWorld');if(!source)return;world=source.cloneNode(true);world.id='studentMapWorld';world.querySelectorAll('.map-pet-marker').forEach(node=>node.remove());host.appendChild(world);}
+ if(!world){const source=document.getElementById('classPetMapWorld');if(!source)return;world=source.cloneNode(true);world.id='studentMapWorld';world.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));world.id='studentMapWorld';world.querySelectorAll('.map-pet-marker').forEach(node=>node.remove());host.appendChild(world);}
  world.querySelectorAll('.map-pet-marker').forEach(marker=>{marker.getAnimations().forEach(animation=>animation.cancel());marker.remove();});
  const pets=Array.isArray(window.studentPortalPets)?window.studentPortalPets:[];
  const empty=document.getElementById('studentMapEmpty');if(empty)empty.hidden=pets.length>0;
