@@ -320,6 +320,13 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .reset-password-actions button{flex:1;height:42px;border:0;border-radius:10px;font-weight:800;cursor:pointer}
 .reset-password-cancel{background:#f1f0f8;color:#5f6073}
 @media(max-height:760px){.reset-password-card{padding:18px}}
+
+/* Keep registration-only password confirmation hidden during login. */
+.auth-card [hidden]{display:none!important}
+/* Move demo account closer to the login controls. */
+.auth-card .demo-account{margin-top:4px;padding:8px}
+.auth-card .auth-submit{margin-bottom:0}
+.auth-card .auth-error{margin-top:6px;margin-bottom:4px}
 </style>
 
 <style id="classpet-world-map-styles">
@@ -748,8 +755,8 @@ body,.student-portal,.auth-card{
 >
     <label class="auth-label" for="password">Mật khẩu</label>
     <input class="auth-input" id="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
-    <label class="auth-label" id="confirmLabel" for="confirmPassword" hidden>Nhập lại mật khẩu</label>
-    <input class="auth-input" id="confirmPassword" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" hidden>
+    <label class="auth-label" id="confirmLabel" for="confirmPassword" hidden>Xác nhận mật khẩu</label>
+    <input class="auth-input" id="confirmPassword" type="password" autocomplete="new-password" placeholder="Xác nhận mật khẩu" hidden>
     <div class="auth-error" id="authError" aria-live="polite"></div>
     <button class="auth-submit" id="authSubmit" type="submit">Đăng nhập</button>
 
