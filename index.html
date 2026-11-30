@@ -5402,10 +5402,10 @@ function classPetMapStartWalk(marker,host,seed){
   const hostW=Math.max(host.clientWidth,1),hostH=Math.max(host.clientHeight,1);
   const maxX=Math.max(12,Math.min(88,100-(marker.offsetWidth/hostW)*100-5));
   const maxY=Math.max(12,Math.min(82,100-(marker.offsetHeight/hostH)*100-5));
-  const nx=5+Math.random()*maxX,ny=7+Math.random()*maxY,dx=(nx-x)*hostW/100,duration=3800+Math.random()*2600;
+  const nx=5+Math.random()*maxX,ny=7+Math.random()*maxY,dx=(nx-x)*hostW/100,duration=12000+Math.random()*6000;
   const wrap=marker.querySelector('.map-pet-model-wrap');if(wrap)wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';
   const anim=marker.animate([{left:x+'%',top:y+'%'},{left:nx+'%',top:ny+'%'}],{duration,easing:'ease-in-out',fill:'forwards'});
-  anim.onfinish=()=>{anim.onfinish=null;anim.cancel();x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';window.setTimeout(walk,450+Math.random()*900);};
+  anim.onfinish=()=>{anim.onfinish=null;anim.cancel();x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';window.setTimeout(walk,1200+Math.random()*1800);};
  }
  window.setTimeout(walk,300+(seed%5)*180);
 }
