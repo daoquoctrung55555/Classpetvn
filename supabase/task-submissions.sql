@@ -47,13 +47,13 @@ create policy "ClassPet student upload task files"
 on storage.objects for insert to anon, authenticated
 with check (
   bucket_id = 'classpet-task-submissions'
-  and array_length(string_to_array(name,'/'),1) >= 4
+  and array_length(string_to_array(storage.objects.name,'/'),1) >= 4
   and exists (
     select 1 from public.tasks t
-    join public.pets p on p.id = (string_to_array(name,'/'))[3]::uuid
+    join public.pets p on p.id = (string_to_array(storage.objects.name,'/'))[3]::uuid
     join public.students st on st.id = p.student_id
-    where t.id = (string_to_array(name,'/'))[2]::uuid
-      and t.class_id = (string_to_array(name,'/'))[1]::uuid
+    where t.id = (string_to_array(storage.objects.name,'/'))[2]::uuid
+      and t.class_id = (string_to_array(storage.objects.name,'/'))[1]::uuid
       and st.class_id = t.class_id
   )
 );
@@ -65,7 +65,7 @@ using (
   bucket_id = 'classpet-task-submissions'
   and exists (
     select 1 from public.classes c
-    where c.id = (string_to_array(name,'/'))[1]::uuid
+    where c.id = (string_to_array(storage.objects.name,'/'))[1]::uuid
       and c.teacher_id = auth.uid()
   )
 );
