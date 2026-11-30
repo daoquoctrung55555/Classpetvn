@@ -510,8 +510,18 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .main.classpet-map-mode .classpet-map-viewport{min-height:0!important;height:auto!important;flex:1 1 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .main.classpet-map-mode .classpet-map-footer,.main.classpet-map-mode .classpet-map-empty{display:none!important}
 .main.classpet-map-mode .map-biome-title,.main.classpet-map-mode .map-world-sign{display:none!important}
-.classpet-map-world{width:1900px!important;height:1180px!important}
-@media(max-width:759px){.main.classpet-map-mode>.top{padding:6px 8px!important}.main.classpet-map-mode .classpet-map-heading{padding:0 8px 6px!important}.classpet-map-world{width:1600px!important;height:1000px!important}}
+.classpet-map-world{width:2600px!important;height:1600px!important}
+@media(max-width:759px){.main.classpet-map-mode>.top{padding:6px 8px!important}.main.classpet-map-mode .classpet-map-heading{padding:0 8px 6px!important}.classpet-map-world{width:2100px!important;height:1300px!important}}
+</style>
+
+<style id="classpet-map-large-biomes">
+/* Larger land areas across the expanded world */
+.map-biome-tropical{left:95px!important;top:130px!important;width:620px!important;height:410px!important}
+.map-biome-snow{right:110px!important;top:105px!important;width:640px!important;height:420px!important}
+.map-biome-desert{right:85px!important;top:700px!important;width:670px!important;height:410px!important}
+.map-biome-meadow{left:920px!important;top:500px!important;width:650px!important;height:410px!important}
+.map-biome-ocean{left:100px!important;bottom:95px!important;width:630px!important;height:410px!important}
+.map-biome-fantasy{left:1030px!important;bottom:55px!important;width:600px!important;height:350px!important}
 </style>
 </head>
 <body>
@@ -5358,7 +5368,7 @@ function setClassPetMapTransform(){
  const label=document.getElementById('classPetMapZoomText');if(label)label.textContent=Math.round(classPetMapZoom*100)+'%';
 }
 function changeClassPetMapZoom(delta){classPetMapZoom=Math.max(.38,Math.min(1.5,classPetMapZoom+delta));setClassPetMapTransform();}
-function resetClassPetMapView(){classPetMapZoom=window.innerWidth<760?.56:.86;classPetMapX=0;classPetMapY=0;setClassPetMapTransform();}
+function resetClassPetMapView(){classPetMapZoom=window.innerWidth<760?.42:.65;classPetMapX=0;classPetMapY=0;setClassPetMapTransform();}
 function classPetMapClimate(card){
  const emoji=card.dataset.emoji||'🐾',model=card.querySelector('.pet-card-model')?.getAttribute('src')||petModelUrl(emoji);
  const habitat=typeof getPetHabitat==='function'?getPetHabitat(emoji,model):'meadow';
@@ -5378,7 +5388,7 @@ function renderClassPetMap(){
  const count=document.getElementById('classPetMapCount');if(count)count.textContent=cards.length+' Pet đang khám phá bản đồ';
  const perZone={};
  cards.forEach((card,index)=>{
-  const zone=classPetMapClimate(card),host=world.querySelector('[data-map-zone="'+zone+'"] .map-zone-pets');if(!host)return;
+  const zone=classPetMapClimate(card),host=world;if(!host)return;
   const zoneIndex=perZone[zone]||0;perZone[zone]=zoneIndex+1;
   const col=zoneIndex%3,row=Math.floor(zoneIndex/3);
   const climateBounds={
@@ -5392,7 +5402,7 @@ function renderClassPetMap(){
   const emoji=card.dataset.emoji||'🐾',student=card.querySelector('h4')?.textContent||'Học sinh';
   const petName=(card.querySelector('.meta span')?.textContent||'Pet').split(' · ')[0];
   const level=card.dataset.level||'1',model=card.querySelector('.pet-card-model')?.getAttribute('src')||petModelUrl(emoji);
-  const marker=document.createElement('button');marker.type='button';marker.className='map-pet-marker';marker.style.left=Math.min(left,62)+'%';marker.style.top=Math.min(top,62)+'%';marker.title=student+' · '+petName+' · '+classPetMapZoneNames[zone];marker.setAttribute('aria-label','Xem Pet '+petName+' của '+student+' tại '+classPetMapZoneNames[zone]);
+  const marker=document.createElement('button');marker.type='button';marker.className='map-pet-marker';const startPoint={tropical:[16,22],snow:[79,20],desert:[79,57],meadow:[47,45],ocean:[17,76],fantasy:[51,76]}[zone]||[48,45];marker.style.left=(startPoint[0]+(Math.random()*8-4))+'%';marker.style.top=(startPoint[1]+(Math.random()*8-4))+'%';marker.title=student+' · '+petName+' · '+classPetMapZoneNames[zone];marker.setAttribute('aria-label','Xem Pet '+petName+' của '+student+' tại '+classPetMapZoneNames[zone]);
   marker.innerHTML='<span class="map-pet-model-wrap"><model-viewer loading="lazy" reveal="auto" camera-orbit="0deg 75deg 110%" field-of-view="35deg" shadow-intensity="0.45" exposure="1.1" environment-image="neutral" interaction-prompt="none" aria-hidden="true"></model-viewer><span class="map-pet-emoji">'+escapeHtml(emoji)+'</span></span><span class="map-pet-label">'+escapeHtml(petName)+'</span><span class="map-pet-level">Lv.'+escapeHtml(level)+'</span>';
   const viewer=marker.querySelector('model-viewer'),wrap=marker.querySelector('.map-pet-model-wrap'),fallback=marker.querySelector('.map-pet-emoji');
   if(model){
@@ -5416,10 +5426,10 @@ function classPetMapStartWalk(marker,host,seed){
   const hostW=Math.max(host.clientWidth,1),hostH=Math.max(host.clientHeight,1);
   const maxX=Math.max(12,Math.min(88,100-(marker.offsetWidth/hostW)*100-5));
   const maxY=Math.max(12,Math.min(82,100-(marker.offsetHeight/hostH)*100-5));
-  const nx=5+Math.random()*maxX,ny=7+Math.random()*maxY,dx=(nx-x)*hostW/100,duration=12000+Math.random()*6000;
+  const nx=3+Math.random()*94,ny=4+Math.random()*90,dx=(nx-x)*hostW/100,duration=26000+Math.random()*14000;
   const wrap=marker.querySelector('.map-pet-model-wrap');if(wrap)wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';
   const anim=marker.animate([{left:x+'%',top:y+'%'},{left:nx+'%',top:ny+'%'}],{duration,easing:'ease-in-out',fill:'forwards'});
-  anim.onfinish=()=>{anim.onfinish=null;anim.cancel();x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';window.setTimeout(walk,1200+Math.random()*1800);};
+  anim.onfinish=()=>{anim.onfinish=null;anim.cancel();x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';walk();};
  }
  window.setTimeout(walk,300+(seed%5)*180);
 }
