@@ -4797,7 +4797,10 @@ const list=document.getElementById('studentTaskList');if(!list)return;
 list.innerHTML=tasks.length?tasks.map(task=>{
 const done=Array.isArray(task.completedPetIds)&&task.completedPetIds.includes(account.studentPetId),sub=task.submission;
 const status=done?'🟢 Đã hoàn thành · +'+task.exp+' EXP':sub?(sub.status==='reviewed'?'👀 Giáo viên đã xem bài':'📨 Đã nộp · Chờ giáo viên xem'):'🟡 Chưa nộp bài';
-return '<article class="student-task"><b>🎯 '+escapeHtml(task.title)+' <span class="student-badge">+'+task.exp+' EXP</span></b><p>'+escapeHtml(task.description||'Nhiệm vụ của lớp')+'</p>'+(sub&&sub.answer_text?'<p><b>Bài đã nộp:</b><br>'+escapeHtml(sub.answer_text)+'</p>':'')+(sub&&sub.file_name?'<p>📎 '+escapeHtml(sub.file_name)+' <button type="button" class="student-submission-file" onclick="openStudentSubmissionFile(\''+escapeHtml(sub.file_path||'')+'\')">👁 Xem tệp đã nộp</button></p>':'')+'<span class="student-status">'+status+'</span>'+(done?'':'<div class="student-submit-form"><textarea id="studentAnswer-'+task.id+'" rows="4" placeholder="Viết câu trả lời...">'+escapeHtml(sub?sub.answer_text||'':'')+'</textarea><label>Chụp ảnh hoặc tải tệp (10 MB)</label><input id="studentFile-'+task.id+'" type="file" accept="image/*,.pdf,.doc,.docx" capture="environment"><button type="button" onclick="submitStudentTask(\''+task.id+'\')">📤 Nộp bài</button></div>')+'</article>';
+const fileLine=sub&&sub.file_name?'<p>📎 '+escapeHtml(sub.file_name)+' <button type="button" class="student-submission-file" onclick="openStudentSubmissionFile(\''+escapeHtml(sub.file_path||'')+'\')">👁 Xem tệp đã nộp</button></p>':'';
+const deleteButton=sub?'<button type="button" class="student-submission-file" onclick="deleteStudentTaskSubmission(\''+task.id+'\')">🗑 Xoá bài đã nộp</button>':'';
+const form=(!done||sub)?'<div class="student-submit-form"><textarea id="studentAnswer-'+task.id+'" rows="4" placeholder="Viết câu trả lời...">'+escapeHtml(sub?sub.answer_text||'':'')+'</textarea><label>Chụp ảnh hoặc tải tệp (10 MB)</label><input id="studentFile-'+task.id+'" type="file" accept="image/*,.pdf,.doc,.docx" capture="environment"><button type="button" onclick="submitStudentTask(\''+task.id+'\')">📤 '+(sub?'Nộp lại bài':'Nộp bài')+'</button></div>':'';
+return '<article class="student-task"><b>🎯 '+escapeHtml(task.title)+' <span class="student-badge">+'+task.exp+' EXP</span></b><p>'+escapeHtml(task.description||'Nhiệm vụ của lớp')+'</p>'+(sub&&sub.answer_text?'<p><b>Bài đã nộp:</b><br>'+escapeHtml(sub.answer_text)+'</p>':'')+fileLine+'<span class="student-status">'+status+'</span>'+(sub?'<p>'+deleteButton+'</p>':'')+form+'</article>';
 }).join(''):'<div class="student-empty">Chưa có nhiệm vụ.</div>';
 }
 async function openStudentSubmissionFile(filePath){
@@ -4819,6 +4822,17 @@ const a=window.studentAccount,c=window.studentClassItem,txt=document.getElementB
 if(!a||!c)return toast('Vui lòng đăng nhập lại.');if(!txt&&!file)return toast('Hãy nhập bài hoặc chọn tệp.');if(file&&file.size>10485760)return toast('Tệp tối đa 10 MB.');
 try{let path=null;if(file){const n=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');path=c.id+'/'+taskId+'/'+a.studentPetId+'/'+Date.now()+'-'+n;const up=await supabaseClient.storage.from('classpet-task-submissions').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(up.error)throw up.error;}
 const r=await supabaseClient.rpc('student_submit_task',{p_class_code:c.code,p_student_name:a.studentName,p_pet_name:a.studentPetName,p_task_id:taskId,p_answer_text:txt,p_file_path:path,p_file_name:file?file.name:null,p_file_mime:file?file.type:null});if(r.error)throw r.error;if(!r.data?.success)throw new Error(r.data?.message||'Nộp bài lỗi.');toast('Đã nộp bài, giáo viên sẽ kiểm tra.');await refreshStudentPortal();}catch(e){console.error(e);toast('Nộp bài lỗi: '+(e.message||'Thử lại'));}
+}
+async function deleteStudentTaskSubmission(taskId){
+const a=window.studentAccount,c=window.studentClassItem;if(!a||!c)return toast('Vui lòng đăng nhập lại.');
+if(!confirm('Xoá bài đã nộp? Em có thể nộp lại sau khi xoá.'))return;
+try{
+const task=(window.studentPortalTasks||[]).find(item=>String(item.id)===String(taskId)),sub=task?.submission;
+if(sub?.file_path){const removed=await supabaseClient.storage.from('classpet-task-submissions').remove([sub.file_path]);if(removed.error)throw removed.error;}
+const result=await supabaseClient.rpc('student_delete_task_submission',{p_class_code:c.code,p_student_name:a.studentName,p_pet_name:a.studentPetName,p_task_id:taskId});
+if(result.error)throw result.error;if(!result.data?.success)throw new Error(result.data?.message||'Không xoá được bài nộp.');
+toast('Đã xoá bài nộp. Em có thể nộp bài mới.');await refreshStudentPortal();
+}catch(error){console.error('Xoá bài nộp lỗi:',error);toast('Không xoá được bài: '+(error.message||'Thử lại'));}
 }
 function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTasks = null) {
   window.studentClassItem = classItem; window.studentAccount = account;
