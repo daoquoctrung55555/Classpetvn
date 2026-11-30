@@ -4797,6 +4797,11 @@ function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTa
       : (Array.isArray(window.studentPortalTasks)
           ? window.studentPortalTasks
           : JSON.parse(localStorage.getItem(taskStorageKey) || '[]'));
+    const isMyPet = pet => account.studentPetId
+      ? String(pet.id) === String(account.studentPetId)
+      : String(pet.student || '').trim().toLowerCase() === String(account.studentName || '').trim().toLowerCase()
+        && String(pet.pet || '').trim().toLowerCase() === String(account.studentPetName || '').trim().toLowerCase();
+    pets = [...pets].sort((a, b) => Number(isMyPet(b)) - Number(isMyPet(a)));
     window.studentPortalPets = pets;
     window.studentPortalTasks = tasks;
     renderStudentClassPetMap(); // student map refresh
@@ -4808,14 +4813,15 @@ function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTa
   document.getElementById('studentWelcome').textContent = 'Chào học sinh! 👋';
   const petCard = item => { const level = Number(item.level || 1), exp = Number(item.exp || 0), health = Number(item.health ?? 100), emoji = item.emoji || '🐱'; const isMine = account.studentPetId ? item.id === account.studentPetId : item.student === account.studentName && item.pet === account.studentPetName; return '<article class="student-pet-card' + (isMine ? ' mine' : '') + '" role="button" tabindex="0" aria-label="Xem Pet ' + escapeHtml(item.pet) + '"><div class="student-pet-open-hint">👆 Chạm để xem Pet</div><div class="face student-pet-face"><model-viewer aria-hidden="true"></model-viewer><span class="student-pet-fallback">' + escapeHtml(emoji) + '</span></div><h3 class="student-name-primary">👤 ' + escapeHtml(item.student) + '</h3><small class="student-pet-name">🐾 ' + escapeHtml(item.pet) + ' · Lv.' + level + '</small><div class="student-badges"><span class="student-badge">⭐ EXP: ' + exp + '</span><span class="student-badge">🍖 No: ' + health + '%</span><span class="student-badge">❤️ Sức khỏe: ' + health + '%</span><span class="student-badge">😊 Hạnh phúc: 90%</span></div><small>Quá trình: ' + getPetStage(level) + '</small></article>'; };
   const cards = pets.length ? pets.map(petCard).join('') : '<div class="student-empty">Lớp chưa có Pet.</div>';
-  document.getElementById('studentSummary').innerHTML = cards; document.getElementById('studentPetList').innerHTML = cards;
-  [document.getElementById('studentSummary'), document.getElementById('studentPetList')].forEach(container => {
-    container.querySelectorAll('.student-pet-face').forEach((face, index) => { const sourceCard = [...document.querySelectorAll('#pets .pet')].find(card => card.dataset.id === pets[index]?.id); const sourceUrl = sourceCard?.querySelector('.pet-card-model')?.getAttribute('src') || ''; attachPetThumbnail(face.querySelector('model-viewer'), pets[index]?.emoji || '🐱', face.querySelector('.student-pet-fallback'), face, sourceUrl); });
-    container.querySelectorAll('.student-pet-card').forEach((card, index) => {
-      const open = () => openStudentPetModal(pets[index]);
-      card.addEventListener('click', open);
-      card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
-    });
+  // Hiển thị danh sách Pet cả lớp ở duy nhất một vị trí.
+  document.getElementById('studentSummary').innerHTML = '';
+  const petListContainer = document.getElementById('studentPetList');
+  petListContainer.innerHTML = cards;
+  petListContainer.querySelectorAll('.student-pet-face').forEach((face, index) => { const sourceCard = [...document.querySelectorAll('#pets .pet')].find(card => card.dataset.id === pets[index]?.id); const sourceUrl = sourceCard?.querySelector('.pet-card-model')?.getAttribute('src') || ''; attachPetThumbnail(face.querySelector('model-viewer'), pets[index]?.emoji || '🐱', face.querySelector('.student-pet-fallback'), face, sourceUrl); });
+  petListContainer.querySelectorAll('.student-pet-card').forEach((card, index) => {
+    const open = () => openStudentPetModal(pets[index]);
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
   });
   document.getElementById('studentPetCount').textContent = pets.length;
   document.getElementById('studentTopLevel').textContent = pets.length ? Math.max(...pets.map(pet => Number(pet.level || 1))) : 0;
@@ -4840,7 +4846,41 @@ let studentMapZoom=.4,studentMapX=0,studentMapY=0,studentMapDragging=null;
 function changeStudentMapZoom(delta){studentMapZoom=Math.max(.22,Math.min(.72,studentMapZoom+delta));setStudentMapTransform();}
 function resetStudentMapView(){studentMapZoom=.4;studentMapX=0;studentMapY=0;setStudentMapTransform();}
 function setStudentMapTransform(){const world=document.querySelector('#studentMapWorldHost .classpet-map-world');if(world){world.style.setProperty('transform','translate(calc(-50% + '+studentMapX+'px),calc(-50% + '+studentMapY+'px)) scale('+studentMapZoom+')','important');}const label=document.getElementById('studentMapZoomText');if(label)label.textContent=Math.round(studentMapZoom*100)+'%';}
-function setupStudentMapControls(){const viewport=document.getElementById('studentMapViewport');if(!viewport||viewport.dataset.panReady)return;viewport.dataset.panReady='1';viewport.addEventListener('wheel',event=>{if(!document.getElementById('studentMapSection'))return;event.preventDefault();changeStudentMapZoom(event.deltaY<0?.04:-.04);},{passive:false});viewport.addEventListener('pointerdown',event=>{if(event.target.closest('.map-pet-marker'))return;studentMapDragging={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,baseX:studentMapX,baseY:studentMapY};viewport.classList.add('is-dragging');try{viewport.setPointerCapture(event.pointerId);}catch(e){};});viewport.addEventListener('pointermove',event=>{if(!studentMapDragging||studentMapDragging.pointerId!==event.pointerId)return;studentMapX=studentMapDragging.baseX+(event.clientX-studentMapDragging.startX);studentMapY=studentMapDragging.baseY+(event.clientY-studentMapDragging.startY);setStudentMapTransform();});const end=event=>{if(!studentMapDragging||studentMapDragging.pointerId!==event.pointerId)return;studentMapDragging=null;viewport.classList.remove('is-dragging');};viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);}
+function setupStudentMapControls(){
+ const viewport=document.getElementById('studentMapViewport');
+ if(!viewport||viewport.dataset.panReady)return;
+ viewport.dataset.panReady='1';
+ viewport.style.touchAction='none';
+ viewport.addEventListener('wheel',event=>{
+  if(document.getElementById('studentMapSection')?.hidden)return;
+  event.preventDefault();
+  changeStudentMapZoom(event.deltaY<0?.05:-.05);
+ },{passive:false});
+ viewport.addEventListener('pointerdown',event=>{
+  if(event.button!==undefined&&event.button!==0)return;
+  if(event.target.closest('.map-pet-marker'))return;
+  event.preventDefault();
+  studentMapDragging={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,baseX:studentMapX,baseY:studentMapY};
+  viewport.classList.add('is-dragging');
+  try{viewport.setPointerCapture(event.pointerId);}catch(error){}
+ });
+ viewport.addEventListener('pointermove',event=>{
+  if(!studentMapDragging||studentMapDragging.pointerId!==event.pointerId)return;
+  event.preventDefault();
+  studentMapX=studentMapDragging.baseX+(event.clientX-studentMapDragging.startX);
+  studentMapY=studentMapDragging.baseY+(event.clientY-studentMapDragging.startY);
+  setStudentMapTransform();
+ });
+ const end=event=>{
+  if(!studentMapDragging||studentMapDragging.pointerId!==event.pointerId)return;
+  studentMapDragging=null;
+  viewport.classList.remove('is-dragging');
+  try{if(viewport.hasPointerCapture(event.pointerId))viewport.releasePointerCapture(event.pointerId);}catch(error){}
+ };
+ viewport.addEventListener('pointerup',end);
+ viewport.addEventListener('pointercancel',end);
+ viewport.addEventListener('lostpointercapture',end);
+}
 function renderStudentClassPetMap(){
  const host=document.getElementById('studentMapWorldHost');if(!host)return;
  let world=host.querySelector('.classpet-map-world');
