@@ -347,6 +347,7 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .classpet-race-lane{position:relative;min-height:84px;border-radius:13px;overflow:hidden;border:1px solid #d4dbe6;background:repeating-linear-gradient(0deg,#424c5e 0 35px,#4b5669 35px 70px);box-shadow:inset 0 3px 8px #18223540}
 .classpet-race-lane:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #ffffff78;transform:translateY(-50%)}
 .classpet-race-lane:after{content:"";position:absolute;left:calc(87% + 18.5px);right:auto;top:0;bottom:0;width:17px;background:repeating-linear-gradient(0deg,#fff 0 12px,#263449 12px 24px);opacity:.95}
+.classpet-race-finish-marker{position:absolute;left:calc(87% + 27px);top:3px;transform:translateX(-50%);z-index:2;padding:3px 6px;border-radius:7px;background:#fff;color:#25334a;font-size:10px;font-weight:950;white-space:nowrap;box-shadow:0 2px 7px #0003;pointer-events:none}.classpet-race-finish-marker b{font-size:14px;margin-right:2px}
 .classpet-race-lane-label{position:absolute;left:8px;top:8px;z-index:2;background:#fff;color:#36445b;border-radius:7px;padding:3px 7px;font-size:10px;font-weight:900;box-shadow:0 2px 6px #0002}
 .classpet-race-runner{position:absolute;left:0;top:50%;transform:translate(0,-50%);z-index:3;display:flex;align-items:center;gap:5px;max-width:180px;white-space:nowrap;will-change:left;transition:filter .2s}
 .classpet-race-runner .race-pet-face{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#e4eaff 75%);border:2px solid #fff;box-shadow:0 4px 12px #101a2d55;font-size:27px;animation:racePetBob .32s ease-in-out infinite alternate}
@@ -5889,7 +5890,7 @@ function renderClassPetRace(){
  const cards=[...document.querySelectorAll('#pets .pet')];
  if(!cards.length){board.innerHTML='<div class="classpet-race-note">🐾 Chưa có học sinh/Pet. Hãy thêm học sinh trước khi tổ chức đua!</div>';document.getElementById('classPetRaceStart').disabled=true;classPetRaceRenderRanking([]);return;}
  document.getElementById('classPetRaceStart').disabled=classPetRaceRunning;
- for(let lane=0;lane<5;lane++){const row=document.createElement('div');row.className='classpet-race-lane';row.dataset.lane=lane+1;row.innerHTML='<span class="classpet-race-lane-label">LÀN '+(lane+1)+'</span>';board.appendChild(row);}
+ for(let lane=0;lane<5;lane++){const row=document.createElement('div');row.className='classpet-race-lane';row.dataset.lane=lane+1;row.innerHTML='<span class="classpet-race-lane-label">LÀN '+(lane+1)+'</span><span class="classpet-race-finish-marker"><b>🏁</b>ĐÍCH</span>';board.appendChild(row);}
  classPetRaceParticipants=cards.map((card,index)=>({index,card,name:card.querySelector('h4')?.textContent||'Học sinh',emoji:card.dataset.emoji||'🐾',level:card.dataset.level||'1',model:classPetRaceModel(card)}));
  classPetRaceParticipants.forEach((item,index)=>{
   const lane=board.children[index%5],runner=document.createElement('div');runner.className='classpet-race-runner';runner.dataset.runner=String(index);runner.dataset.student=item.name;
