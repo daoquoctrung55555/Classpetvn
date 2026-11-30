@@ -372,11 +372,22 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .classpet-race-board{gap:8px}
 .classpet-race-lane{min-height:76px}
 .classpet-race-runner .race-pet-name{max-width:76px}
-.classpet-race-leaderboard{border:1px solid #e1e7f1;border-radius:15px;background:#fff;overflow:hidden}
-.classpet-race-leaderboard-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid #edf0f6}
-.classpet-race-leaderboard-head h3{margin:0;font-size:15px;color:#273851}
+/* Bảng xếp hạng nổi chính giữa, luôn hiện và cuộn được toàn bộ danh sách */
+.classpet-race-leaderboard{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 28px));max-height:min(78vh,760px);display:flex;flex-direction:column;border:2px solid #d9d5ff;border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 24px 80px #18223b45;overflow:hidden;backdrop-filter:blur(12px)}
+.classpet-race-leaderboard-head{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #edf0f6;background:linear-gradient(120deg,#f2efff,#f0f9ff)}
+.classpet-race-leaderboard-head h3{margin:0;font-size:17px;color:#273851}
 .classpet-race-leaderboard-head span{font-size:10px;color:#718198}
-.classpet-race-ranking{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;padding:5px 16px}
+.classpet-race-ranking{display:block;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 14px;scrollbar-width:thin}
+.classpet-race-rank-row.top-five{min-height:59px;padding:10px 8px;border-radius:12px;background:linear-gradient(90deg,#f4f1ff,#fff 75%);margin:3px 0;border:1px solid #e8e3ff;box-shadow:0 3px 10px #6757f50b}
+.classpet-race-rank-row.top-five .classpet-race-rank-num{width:34px;height:34px;flex-basis:34px;font-size:15px;border-radius:11px}
+.classpet-race-rank-row.top-five .classpet-race-rank-pet{width:44px;height:44px;flex-basis:44px}
+.classpet-race-rank-row.top-five .classpet-race-rank-pet model-viewer{width:44px;height:44px}
+.classpet-race-rank-row.top-five .classpet-race-rank-name{font-size:14px;color:#273851}
+.classpet-race-rank-row.top-five .classpet-race-rank-state{font-size:11px;font-weight:800}
+.classpet-race-rank-row.top-five:nth-child(1){background:linear-gradient(90deg,#fff0b8,#fffdf4);border-color:#f4d778}
+.classpet-race-rank-row.top-five:nth-child(2){background:linear-gradient(90deg,#e8edf4,#fff)}
+.classpet-race-rank-row.top-five:nth-child(3){background:linear-gradient(90deg,#ffe5d3,#fff)}
+@media(max-width:650px){.classpet-race-leaderboard{width:calc(100vw - 18px);max-height:74vh}.classpet-race-ranking{grid-template-columns:1fr;padding:6px 9px}.classpet-race-rank-row.top-five .classpet-race-rank-name{font-size:12px}.classpet-race-rank-state{font-size:9px}}
 .classpet-race-rank-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #f0f2f7;min-width:0}
 .classpet-race-rank-num{width:25px;height:25px;flex:0 0 25px;border-radius:8px;display:grid;place-items:center;background:#f1f3f8;color:#64748b;font-size:11px;font-weight:950}
 .classpet-race-rank-row:nth-child(1) .classpet-race-rank-num{background:#fff0b8;color:#986b00}
@@ -708,7 +719,7 @@ body,.student-portal,.auth-card{
  <div class="classpet-race-result" id="classPetRaceResult" aria-live="polite"></div>
  <div class="classpet-race-board" id="classPetRaceBoard"></div>
  <section class="classpet-race-leaderboard" aria-label="Bảng xếp hạng đua Pet"><div class="classpet-race-leaderboard-head"><h3>🏆 Bảng xếp hạng</h3><span id="classPetRaceRankCaption">Chờ cuộc đua bắt đầu</span></div><div class="classpet-race-ranking" id="classPetRaceRanking"></div></section>
- <div class="classpet-race-note">🏆 Pet chiến thắng được chọn ngẫu nhiên như trò đua vịt · Mỗi lượt đua kéo dài 10 giây</div>
+ <div class="classpet-race-note">🏆 BXH luôn ở giữa màn hình · 5 Pet dẫn đầu nổi bật · Cuộn xuống xem tất cả</div>
 </section>
 <section class="classpet-map-section" id="classPetMapSection" hidden>
     <div class="classpet-map-heading">
@@ -5863,8 +5874,8 @@ function classPetRaceRenderRanking(items,final=false){
  const box=document.getElementById('classPetRaceRanking'),caption=document.getElementById('classPetRaceRankCaption');if(!box)return;box.innerHTML='';
  if(caption)caption.textContent=final?'Kết quả lượt đua':'Danh sách tham gia';
  items.forEach((item,index)=>{
-  const row=document.createElement('div');row.className='classpet-race-rank-row'+(index===0&&final?' is-winner':'');
-  const num=document.createElement('span');num.className='classpet-race-rank-num';num.textContent=index===0&&final?'🏆':String(index+1);
+  const row=document.createElement('div');row.className='classpet-race-rank-row'+(index<5?' top-five':'')+(index===0&&final?' is-winner':'');
+  const num=document.createElement('span');num.className='classpet-race-rank-num';num.textContent=index===0&&final?'🏆':index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);
   const face=classPetRaceModelFace(item.model,item.emoji,true);
   const name=document.createElement('span');name.className='classpet-race-rank-name';name.textContent=item.name;
   const state=document.createElement('span');state.className='classpet-race-rank-state';state.textContent=final?(index===0?'Về đích 🥇':index===1?'🥈 Hạng 2':index===2?'🥉 Hạng 3':'Đã hoàn thành'):'Sẵn sàng';
@@ -5895,25 +5906,42 @@ function startClassPetRace(){
  classPetRaceRunning=true;const start=document.getElementById('classPetRaceStart'),status=document.getElementById('classPetRaceCountdown'),result=document.getElementById('classPetRaceResult');
  start.disabled=true;start.textContent='🏃 ĐANG ĐUA...';result.classList.remove('show');result.textContent='';
  const winnerIndex=Math.floor(Math.random()*runners.length),winner=runners[winnerIndex];
- // Ngẫu nhiên thứ tự hoàn thành; các quãng chạy chỉ tiến về phía trước, tốc độ biến đổi nhẹ để vượt mặt.
- const finishOrder=classPetRaceParticipants.map((item,index)=>({item,index,score:Math.random()})).sort((a,b)=>a.score-b.score);
- const targets=new Array(runners.length);finishOrder.forEach((entry,rank)=>{targets[entry.index]=rank===0?83:Math.max(52,78-rank*(23/Math.max(1,runners.length-1))+Math.random()*2);});
- targets[winnerIndex]=84;
+ // Không đặt thời hạn: từng Pet tự cán đích, trò chơi chỉ kết thúc khi tất cả đã về đích.
+ const order=classPetRaceParticipants.map((item,index)=>({item,index,duration:8500+Math.random()*22000})).sort((a,b)=>a.duration-b.duration);
+ order.forEach((entry,rank)=>{entry.rank=rank;});
+ const finishTimes=new Array(runners.length);order.forEach(entry=>finishTimes[entry.index]=entry.duration);
+ finishTimes[winnerIndex]=Math.min(finishTimes[winnerIndex],7800+Math.random()*1800);
+ const finished=[],durations=finishTimes.slice();let finishedCount=0;
+ function updateLiveRanking(){
+  const ordered=classPetRaceParticipants.map((item,index)=>({item,index,done:finished.includes(index),time:durations[index]})).sort((a,b)=>(a.done?0:1)-(b.done?0:1)||a.time-b.time).map(entry=>entry.item);
+  classPetRaceRenderRanking(ordered,false);
+  const box=document.getElementById('classPetRaceRanking');
+  if(box){[...box.children].forEach((row,index)=>{const state=row.querySelector('.classpet-race-rank-state');if(state)state.textContent=finished.includes(classPetRaceParticipants.findIndex(p=>p.name===row.querySelector('.classpet-race-rank-name')?.textContent))?'Đã cán đích':'Đang đua';});}
+ }
  runners.forEach((runner,index)=>{
-  runner.style.left='0%';runner.classList.remove('race-winner','race-overtake');
-  const target=targets[index],raw=[0];for(let step=1;step<=10;step++)raw.push(raw[step-1]+(.55+Math.random()*1.35));
-  const total=raw[10],points=raw.map((v,step)=>({left:(target*v/total)+'%',offset:step/10}));
-  points[0].left='0%';points[10].left=target+'%';
-  const anim=runner.animate(points,{duration:10000,easing:'ease-in-out',fill:'forwards'});runner.dataset.raceAnimation='active';anim.onfinish=()=>{runner.dataset.raceAnimation='done';};
+  runner.style.left='0%';runner.classList.remove('race-winner','race-overtake');runner.dataset.raceAnimation='active';
+  const target=87,raw=[0];for(let step=1;step<=12;step++)raw.push(raw[step-1]+(.55+Math.random()*1.35));
+  const total=raw[12],points=raw.map((v,step)=>({left:(target*v/total)+'%',offset:step/12}));
+  points[0].left='0%';points[12].left=target+'%';
+  const anim=runner.animate(points,{duration:durations[index],easing:'ease-in-out',fill:'forwards'});
   const face=runner.querySelector('.race-pet-face');if(face)face.style.animationDuration=(.7+Math.random()*.45)+'s';
+  anim.onfinish=()=>{
+   runner.dataset.raceAnimation='done';runner.style.left=target+'%';runner.classList.add('race-winner');
+   finished.push(index);finishedCount++;
+   const pet=classPetRaceParticipants[index],finishPlace=finishedCount;
+   if(finishPlace===1){const face=runner.querySelector('.race-pet-face');if(face&&!face.querySelector('model-viewer'))face.textContent='🏆';}
+   status.textContent=finishedCount+' / '+runners.length+' Pet đã cán đích';
+   updateLiveRanking();
+   if(finishedCount===runners.length){
+    const champion=classPetRaceParticipants[finished[0]],championRunner=runners[finished[0]];
+    championRunner.classList.add('race-winner');
+    result.textContent='🏆 '+(champion?.name||'Pet')+' VỀ ĐÍCH ĐẦU TIÊN! 🥳 Tất cả Pet đã hoàn thành!';
+    result.classList.add('show');status.textContent='Tất cả đã cán đích';start.disabled=false;start.textContent='↻ ĐUA LẠI';classPetRaceRunning=false;
+    classPetRaceRenderRanking(finished.map(i=>classPetRaceParticipants[i]),true);
+   }
+  };
  });
- let remaining=10;status.textContent='10 giây';classPetRaceTimer=window.setInterval(()=>{remaining--;status.textContent=remaining>0?remaining+' giây':'VỀ ĐÍCH!';if(remaining<=0){clearInterval(classPetRaceTimer);classPetRaceTimer=null;
-  runners.forEach(r=>r.getAnimations().forEach(a=>a.cancel()));winner.style.left='84%';winner.classList.add('race-winner');
-  const item=classPetRaceParticipants[winnerIndex],name=item?.name||'Pet';const face=winner.querySelector('.race-pet-face');if(face&&!face.querySelector('model-viewer'))face.textContent='🏆';
-  result.textContent='🏆 '+name+' VỀ ĐÍCH ĐẦU TIÊN! 🥳';result.classList.add('show');status.textContent='Đã kết thúc';start.disabled=false;start.textContent='↻ ĐUA LẠI';classPetRaceRunning=false;
-  const ordered=classPetRaceParticipants.map((item,index)=>({item,index,finish:targets[index]})).sort((a,b)=>b.finish-a.finish).map(entry=>entry.item);
-  ordered.splice(0,ordered.length,item);ordered.unshift(item);classPetRaceRenderRanking(ordered,true);
- }},1000);
+ status.textContent='Tất cả Pet đang đua...';classPetRaceRenderRanking(classPetRaceParticipants,false);
 }
 </script>
 <script id="classpet-world-map-script">
