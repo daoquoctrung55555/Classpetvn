@@ -415,6 +415,61 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .map-pet-level{font-size:10px!important;color:#fff!important;text-shadow:0 2px 5px #19435d!important}
 @media(max-width:760px){.main.classpet-map-mode{padding:9px}.main.classpet-map-mode #classPetMapSection{padding:10px}.main.classpet-map-mode .classpet-map-viewport{min-height:420px}.main.classpet-map-mode .classpet-map-heading h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.map-pet-marker{transition:none!important}}
+
+/* Harmonized continuous world: climate zones blend into shared terrain */
+.main.classpet-map-mode .classpet-map-viewport{background:#b8e9e5!important;border-color:#b5dcd9!important}
+.classpet-map-world{
+ background:
+  radial-gradient(ellipse 32% 27% at 21% 23%,#76ce9d 0%,#9fdda8 45%,transparent 100%),
+  radial-gradient(ellipse 29% 24% at 77% 22%,#dff5ff 0%,#c8eaf7 45%,transparent 100%),
+  radial-gradient(ellipse 31% 25% at 80% 66%,#f4d38d 0%,#f6e2ad 46%,transparent 100%),
+  radial-gradient(ellipse 28% 24% at 23% 73%,#4fbbe0 0%,#8cdbec 48%,transparent 100%),
+  radial-gradient(ellipse 27% 24% at 54% 78%,#d6c0f7 0%,#e5d7fa 42%,transparent 100%),
+  radial-gradient(ellipse 42% 37% at 50% 49%,#b5e69a 0%,#c6edaa 42%,transparent 100%),
+  linear-gradient(135deg,#c5eac7 0%,#b8e8d5 28%,#a8e2e5 55%,#c1e6d9 100%)!important;
+ box-shadow:none!important;overflow:hidden!important
+}
+.classpet-map-world:before{background-image:
+ radial-gradient(ellipse at 40% 45%,#ffffff25 0 1px,transparent 2px),
+ radial-gradient(ellipse at 70% 30%,#ffffff22 0 1px,transparent 2px),
+ repeating-linear-gradient(28deg,transparent 0 88px,#ffffff14 89px 91px,transparent 92px 170px);
+ background-size:190px 160px,240px 200px,100% 100%;opacity:.7}
+.classpet-map-world:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:
+  radial-gradient(ellipse 14% 11% at 26% 24%,#3cae7855 0 38%,transparent 72%),
+  radial-gradient(ellipse 13% 10% at 31% 29%,#4bb98744 0 38%,transparent 72%),
+  radial-gradient(ellipse 16% 12% at 70% 24%,#ffffff75 0 42%,transparent 76%),
+  radial-gradient(ellipse 12% 9% at 76% 28%,#ffffff65 0 40%,transparent 75%),
+  radial-gradient(ellipse 18% 12% at 78% 65%,#e3b45e55 0 40%,transparent 78%),
+  radial-gradient(ellipse 17% 11% at 55% 78%,#a58ae655 0 40%,transparent 78%),
+  radial-gradient(ellipse 17% 12% at 23% 73%,#188fca55 0 40%,transparent 78%);
+ mix-blend-mode:multiply;opacity:.65}
+.map-biome{left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:1600px!important;height:1000px!important;max-width:none!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;pointer-events:none!important}
+.map-biome:before,.map-biome:after{display:none!important}
+.map-zone-pets{position:absolute!important;inset:0!important;pointer-events:none!important}
+.map-zone-pets .map-pet-marker{pointer-events:auto!important}
+.map-biome-tropical .map-zone-pets{clip-path:ellipse(27% 28% at 23% 24%)}
+.map-biome-snow .map-zone-pets{clip-path:ellipse(25% 27% at 76% 22%)}
+.map-biome-desert .map-zone-pets{clip-path:ellipse(27% 26% at 79% 65%)}
+.map-biome-meadow .map-zone-pets{clip-path:ellipse(31% 28% at 50% 47%)}
+.map-biome-ocean .map-zone-pets{clip-path:ellipse(25% 26% at 22% 73%)}
+.map-biome-fantasy .map-zone-pets{clip-path:ellipse(24% 23% at 55% 78%)}
+.map-biome-title{top:auto!important;left:auto!important;right:auto!important;z-index:4!important;padding:8px 12px!important;border-radius:13px!important;background:#ffffffb8!important;color:#34505b!important;text-shadow:none!important;box-shadow:0 3px 14px #32665b12!important;backdrop-filter:blur(5px);width:max-content;max-width:300px}
+.map-biome-title b{font-size:16px!important;font-weight:900!important;color:#294956!important}
+.map-biome-title small{font-size:10px!important;color:#54717b!important;font-weight:750!important}
+.map-biome-tropical .map-biome-title{left:210px!important;top:145px!important}
+.map-biome-snow .map-biome-title{left:1110px!important;top:115px!important}
+.map-biome-desert .map-biome-title{left:1160px!important;top:610px!important}
+.map-biome-meadow .map-biome-title{left:650px!important;top:385px!important}
+.map-biome-ocean .map-biome-title{left:155px!important;top:735px!important}
+.map-biome-fantasy .map-biome-title{left:790px!important;top:805px!important}
+.map-biome-deco{display:none!important}
+.map-route{border:0!important;opacity:.6!important;border-radius:50%!important}
+.map-route-one{left:90px!important;top:340px!important;width:1420px!important;height:330px!important;border-top:5px dashed #f9f4d6!important;transform:rotate(-8deg)!important}
+.map-route-two{left:240px!important;top:440px!important;width:1180px!important;height:260px!important;border-top:4px dotted #ffffffb5!important;transform:rotate(13deg)!important}
+.map-world-sign{left:650px!important;top:28px!important;color:#397080!important;text-shadow:0 2px 8px #ffffffa0!important}
+.map-decor{z-index:2!important;opacity:.8!important}.map-pet-marker{z-index:5!important}
+
 </style>
 </head>
 <body>
