@@ -4796,7 +4796,7 @@ function renderStudentTasks(tasks,account,classItem){
 const list=document.getElementById('studentTaskList');if(!list)return;
 list.innerHTML=tasks.length?tasks.map(task=>{
 const done=Array.isArray(task.completedPetIds)&&task.completedPetIds.includes(account.studentPetId),sub=task.submission;
-const status=done?'🟢 Đã hoàn thành · +'+task.exp+' EXP':sub?'📨 Đã nộp · Chờ giáo viên xem':'🟡 Chưa nộp bài';
+const status=done?'🟢 Đã hoàn thành · +'+task.exp+' EXP':sub?(sub.status==='reviewed'?'👀 Giáo viên đã xem bài':'📨 Đã nộp · Chờ giáo viên xem'):'🟡 Chưa nộp bài';
 return '<article class="student-task"><b>🎯 '+escapeHtml(task.title)+' <span class="student-badge">+'+task.exp+' EXP</span></b><p>'+escapeHtml(task.description||'Nhiệm vụ của lớp')+'</p>'+(sub&&sub.answer_text?'<p><b>Bài đã nộp:</b><br>'+escapeHtml(sub.answer_text)+'</p>':'')+(sub&&sub.file_name?'<p>📎 '+escapeHtml(sub.file_name)+'</p>':'')+'<span class="student-status">'+status+'</span>'+(done?'':'<div class="student-submit-form"><textarea id="studentAnswer-'+task.id+'" rows="4" placeholder="Viết câu trả lời...">'+escapeHtml(sub?sub.answer_text||'':'')+'</textarea><label>Chụp ảnh hoặc tải tệp (10 MB)</label><input id="studentFile-'+task.id+'" type="file" accept="image/*,.pdf,.doc,.docx" capture="environment"><button type="button" onclick="submitStudentTask(\''+task.id+'\')">📤 Nộp bài</button></div>')+'</article>';
 }).join(''):'<div class="student-empty">Chưa có nhiệm vụ.</div>';
 }
