@@ -2451,31 +2451,46 @@ function exportStudentPetList() {
   const schoolName = String(currentAccount?.schoolName || '').trim() || 'Chưa cập nhật';
   const teacherName = String(currentAccount?.name || '').trim() || 'Chưa cập nhật';
   const className = String(currentClass.name || '').trim() || 'Chưa cập nhật';
-  const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const classCode = String(currentClass.code || '').trim() || 'Chưa có mã lớp';
+  const htmlCell = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
 
-  const csvRows = [
-    [csvCell('Tên trường: ' + schoolName), csvCell('')],
-    [csvCell('Tên giáo viên: ' + teacherName), csvCell('')],
-    [csvCell('Tên lớp: ' + className), csvCell('')],
-    [csvCell('Học sinh'), csvCell('Pet')],
-    ...rows.map((row, index) => [
-      csvCell((index + 1) + '. ' + row.studentName),
-      csvCell((index + 1) + '. ' + row.petName)
-    ])
-  ];
+  const studentCells = rows.map((row, index) =>
+    '<tr><td class="student-cell">' + (index + 1) + '. ' + htmlCell(row.studentName) +
+    '</td><td class="pet-cell">' + (index + 1) + '. ' + htmlCell(row.petName) + '</td></tr>'
+  ).join('');
 
-  const csv = '\uFEFF' + csvRows.map(row => row.join(',')).join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const spreadsheet = '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<style>' +
+    'body{font-family:Arial,sans-serif;color:#263248}' +
+    'table{border-collapse:collapse;min-width:680px}' +
+    'td,th{padding:10px 14px;border:1px solid #cbd5e1}' +
+    '.info{background:#f3f4f6;font-weight:bold;border:1px solid #cbd5e1}' +
+    '.student-head{background:#e8edff;color:#3c429b;border:2px solid #6675d9;font-weight:bold;text-align:center}' +
+    '.pet-head{background:#e4f7ed;color:#176b49;border:2px solid #36a879;font-weight:bold;text-align:center}' +
+    '.student-cell{background:#f7f8ff;border:2px solid #8794e8;color:#303d91;font-weight:600}' +
+    '.pet-cell{background:#f2fcf6;border:2px solid #68c49b;color:#176b49;font-weight:600}' +
+    '</style></head><body><table>' +
+    '<tr><td class="info" colspan="2">Tên trường: ' + htmlCell(schoolName) + '</td></tr>' +
+    '<tr><td class="info" colspan="2">Tên giáo viên: ' + htmlCell(teacherName) + '</td></tr>' +
+    '<tr><td class="info" colspan="2">Tên lớp: ' + htmlCell(className) + '</td></tr>' +
+    '<tr><td class="info" colspan="2">Mã lớp: ' + htmlCell(classCode) + '</td></tr>' +
+    '<tr><th class="student-head">HỌC SINH</th><th class="pet-head">PET</th></tr>' +
+    studentCells +
+    '</table></body></html>';
+
+  const blob = new Blob(['\uFEFF', spreadsheet], { type: 'application/vnd.ms-excel;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   const safeClassName = className.replace(/[\\/:*?"<>|]/g, '-');
   link.href = url;
-  link.download = 'ClassPet-danh-sach-hoc-sinh-Pet-' + safeClassName + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  link.download = 'ClassPet-danh-sach-hoc-sinh-Pet-' + safeClassName + '-' + new Date().toISOString().slice(0, 10) + '.xls';
   document.body.appendChild(link);
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast('Đã xuất danh sách ' + rows.length + ' học sinh và Pet.');
+  toast('Đã xuất danh sách ' + rows.length + ' học sinh và Pet, kèm mã lớp.');
 }
 
 async function loadStudents() {
