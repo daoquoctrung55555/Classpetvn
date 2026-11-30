@@ -373,6 +373,7 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .classpet-race-lane{min-height:76px}
 .classpet-race-runner .race-pet-name{max-width:76px}
 /* Bảng xếp hạng nổi chính giữa, luôn hiện và cuộn được toàn bộ danh sách */
+.classpet-race-leaderboard.is-hidden{display:none!important}
 .classpet-race-leaderboard{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 28px));max-height:min(78vh,760px);display:flex;flex-direction:column;border:2px solid #d9d5ff;border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 24px 80px #18223b45;overflow:hidden;backdrop-filter:blur(12px)}
 .classpet-race-leaderboard-head{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #edf0f6;background:linear-gradient(120deg,#f2efff,#f0f9ff)}
 .classpet-race-leaderboard-head h3{margin:0;font-size:17px;color:#273851}
@@ -5883,6 +5884,7 @@ function classPetRaceRenderRanking(items,final=false){
  });
 }
 function renderClassPetRace(){
+ const ranking=document.querySelector('.classpet-race-leaderboard');if(ranking)ranking.classList.add('is-hidden');
  const board=document.getElementById('classPetRaceBoard');if(!board)return;board.innerHTML='';
  const cards=[...document.querySelectorAll('#pets .pet')];
  if(!cards.length){board.innerHTML='<div class="classpet-race-note">🐾 Chưa có học sinh/Pet. Hãy thêm học sinh trước khi tổ chức đua!</div>';document.getElementById('classPetRaceStart').disabled=true;classPetRaceRenderRanking([]);return;}
@@ -5905,6 +5907,7 @@ function startClassPetRace(){
  if(classPetRaceRunning)return;const runners=[...document.querySelectorAll('#classPetRaceBoard .classpet-race-runner')];if(!runners.length){renderClassPetRace();return;}
  classPetRaceRunning=true;const start=document.getElementById('classPetRaceStart'),status=document.getElementById('classPetRaceCountdown'),result=document.getElementById('classPetRaceResult');
  start.disabled=true;start.textContent='🏃 ĐANG ĐUA...';result.classList.remove('show');result.textContent='';
+ document.querySelector('.classpet-race-leaderboard')?.classList.add('is-hidden');
  const winnerIndex=Math.floor(Math.random()*runners.length),winner=runners[winnerIndex];
  // Không đặt thời hạn: từng Pet tự cán đích, trò chơi chỉ kết thúc khi tất cả đã về đích.
  const order=classPetRaceParticipants.map((item,index)=>({item,index,duration:8500+Math.random()*22000})).sort((a,b)=>a.duration-b.duration);
@@ -5938,6 +5941,7 @@ function startClassPetRace(){
     result.textContent='🏆 '+(champion?.name||'Pet')+' VỀ ĐÍCH ĐẦU TIÊN! 🥳 Tất cả Pet đã hoàn thành!';
     result.classList.add('show');status.textContent='Tất cả đã cán đích';start.disabled=false;start.textContent='↻ ĐUA LẠI';classPetRaceRunning=false;
     classPetRaceRenderRanking(finished.map(i=>classPetRaceParticipants[i]),true);
+    document.querySelector('.classpet-race-leaderboard')?.classList.remove('is-hidden');
    }
   };
  });
