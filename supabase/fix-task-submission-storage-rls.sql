@@ -66,3 +66,6 @@ using (
   bucket_id = 'classpet-task-submissions'
   and public.classpet_validate_submission_object(storage.objects.name,true)
 );
+
+
+notify pgrst, 'reload schema';
