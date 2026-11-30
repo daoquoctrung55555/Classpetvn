@@ -2662,15 +2662,21 @@ function showEvolutionNotice(pet, petName, newLevel) {
 
 
 async function viewTaskSubmission(taskId,petId){
+ const previewTab=window.open('about:blank','_blank');
  try{
   const q=await supabaseClient.rpc('teacher_view_task_submission',{p_task_id:taskId,p_pet_id:petId});
   if(q.error)throw q.error;
-  if(!q.data?.success||!q.data.submission){toast(q.data?.message||'Học sinh chưa nộp bài.');return;}
+  if(!q.data?.success||!q.data.submission){if(previewTab)previewTab.close();toast(q.data?.message||'Học sinh chưa nộp bài.');return;}
   const sub=q.data.submission;
-  alert('Bài làm của học sinh:\\n\\n'+(sub.answer_text||'Không có nội dung văn bản.')+(sub.file_name?'\\n\\nTệp: '+sub.file_name:''));
-  if(sub.file_path){const f=await supabaseClient.storage.from('classpet-task-submissions').createSignedUrl(sub.file_path,300);if(f.error)throw f.error;const opened=window.open(f.data.signedUrl,'_blank','noopener');if(!opened)prompt('Link tệp (có hiệu lực 5 phút):',f.data.signedUrl);}
+  alert('Bài làm của học sinh:\n\n'+(sub.answer_text||'Không có nội dung văn bản.')+(sub.file_name?'\n\nTệp: '+sub.file_name:''));
+  if(sub.file_path){
+   const f=await supabaseClient.storage.from('classpet-task-submissions').createSignedUrl(sub.file_path,300);
+   if(f.error)throw f.error;
+   if(previewTab)previewTab.location.href=f.data.signedUrl;
+   else prompt('Link tệp (có hiệu lực 5 phút):',f.data.signedUrl);
+  }else if(previewTab){previewTab.close();}
   await renderTasks();
- }catch(e){console.error('View task submission error:',e);toast('Không xem được bài nộp: '+(e.message||'Lỗi'));}
+ }catch(e){if(previewTab)previewTab.close();console.error('View task submission error:',e);toast('Không xem được bài nộp: '+(e.message||'Lỗi'));}
 }
 
 async function completeTask(taskId, petId) {
