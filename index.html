@@ -4817,7 +4817,7 @@ async function openStudentSubmissionFile(filePath){
 async function submitStudentTask(taskId){
 const a=window.studentAccount,c=window.studentClassItem,txt=document.getElementById('studentAnswer-'+taskId)?.value.trim()||'',file=document.getElementById('studentFile-'+taskId)?.files?.[0]||null;
 if(!a||!c)return toast('Vui lòng đăng nhập lại.');if(!txt&&!file)return toast('Hãy nhập bài hoặc chọn tệp.');if(file&&file.size>10485760)return toast('Tệp tối đa 10 MB.');
-try{let path=null;if(file){const n=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');path=c.id+'/'+taskId+'/'+a.studentPetId+'/'+Date.now()+'-'+n;const up=await supabaseClient.storage.from('classpet-task-submissions').upload(path,file,{upsert:true,contentType:file.type||'application/octet-stream'});if(up.error)throw up.error;}
+try{let path=null;if(file){const n=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');path=c.id+'/'+taskId+'/'+a.studentPetId+'/'+Date.now()+'-'+n;const up=await supabaseClient.storage.from('classpet-task-submissions').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(up.error)throw up.error;}
 const r=await supabaseClient.rpc('student_submit_task',{p_class_code:c.code,p_student_name:a.studentName,p_pet_name:a.studentPetName,p_task_id:taskId,p_answer_text:txt,p_file_path:path,p_file_name:file?file.name:null,p_file_mime:file?file.type:null});if(r.error)throw r.error;if(!r.data?.success)throw new Error(r.data?.message||'Nộp bài lỗi.');toast('Đã nộp bài, giáo viên sẽ kiểm tra.');await refreshStudentPortal();}catch(e){console.error(e);toast('Nộp bài lỗi: '+(e.message||'Thử lại'));}
 }
 function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTasks = null) {
