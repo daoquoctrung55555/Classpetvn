@@ -5500,7 +5500,8 @@ toast('Đăng nhập thành công!');
       errorBox.textContent='Đã yêu cầu gửi liên kết đặt lại mật khẩu. Hãy kiểm tra hộp thư và mục Spam.';
     }catch(err){
       console.error('Gửi email đặt lại mật khẩu lỗi:',err);
-      errorBox.textContent='Không gửi được email đặt lại mật khẩu. Hãy kiểm tra cấu hình Email/Supabase.';
+      const detail=String(err?.message||'').trim();
+      errorBox.textContent='Không gửi được email đặt lại mật khẩu.'+(detail?' Lỗi Supabase: '+detail:' Hãy kiểm tra cấu hình Email/SMTP và Redirect URLs.');
     }finally{
       forgot.disabled=false;
       forgot.textContent='Quên mật khẩu?';
