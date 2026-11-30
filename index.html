@@ -5774,7 +5774,8 @@ let classPetMapZoom=0.68,classPetMapX=0,classPetMapY=0,classPetMapDragging=null;
 const classPetMapZoneNames={tropical:'Rừng nhiệt đới',snow:'Vùng băng tuyết',desert:'Sa mạc',meadow:'Rừng ôn đới & đồng cỏ',ocean:'Đại dương',fantasy:'Đảo thần tiên'};
 function classPetMapNavigateTo(targetId,button,mode){
  const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
- if(main?.classList.contains('classpet-map-mode'))showDashboard();
+ // Leave the statistics-only view before navigating to another dashboard section.
+ if(main?.classList.contains('classpet-map-mode')||main?.classList.contains('statistics-only'))showDashboard();
  if(mode==='statistics'){showStatistics();return;}
  const target=document.getElementById(targetId);
  if(!target){if(targetId==='settingsSection'&&typeof openSettings==='function')openSettings();return;}
