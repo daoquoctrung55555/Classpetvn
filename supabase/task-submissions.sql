@@ -58,6 +58,23 @@ with check (
   )
 );
 
+drop policy if exists "ClassPet students read submitted task files" on storage.objects;
+create policy "ClassPet students read submitted task files"
+on storage.objects for select to anon, authenticated
+using (
+  bucket_id = 'classpet-task-submissions'
+  and array_length(string_to_array(storage.objects.name,'/'),1) >= 4
+  and exists (
+    select 1
+    from public.tasks t
+    join public.pets p on p.id = (string_to_array(storage.objects.name,'/'))[3]::uuid
+    join public.students st on st.id = p.student_id
+    where t.id = (string_to_array(storage.objects.name,'/'))[2]::uuid
+      and t.class_id = (string_to_array(storage.objects.name,'/'))[1]::uuid
+      and st.class_id = t.class_id
+  )
+);
+
 drop policy if exists "Teachers read own class task files" on storage.objects;
 create policy "Teachers read own class task files"
 on storage.objects for select to authenticated
