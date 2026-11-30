@@ -350,6 +350,7 @@ begin
  v_class_id:=v_parts[1]::uuid;v_task_id:=v_parts[2]::uuid;v_pet_id:=v_parts[3]::uuid;
  select exists(select 1 from public.tasks t join public.pets p on p.id=v_pet_id join public.students st on st.id=p.student_id where t.id=v_task_id and t.class_id=v_class_id and st.class_id=v_class_id) into v_valid;
  if not v_valid then return false; end if;
+ if not p_require_submission and exists(select 1 from public.tasks t where t.id=v_task_id and t.due_date is not null and (now() at time zone 'Asia/Ho_Chi_Minh')::date>t.due_date) then return false; end if;
  if p_require_submission then return exists(select 1 from public.task_submissions sub where sub.file_path=p_object_name and sub.class_id=v_class_id and sub.task_id=v_task_id and sub.pet_id=v_pet_id) or exists(select 1 from public.task_submission_files sf where sf.file_path=p_object_name and sf.class_id=v_class_id and sf.task_id=v_task_id and sf.pet_id=v_pet_id); end if;
  return true;
 end $$;
@@ -366,7 +367,7 @@ begin
  v_class_id:=(v_login->>'class_id')::uuid;v_student_id:=(v_login->>'student_id')::uuid;v_pet_id:=(v_login->>'pet_id')::uuid;
  select * into v_task from public.tasks where id=p_task_id and class_id=v_class_id;
  if not found then return jsonb_build_object('success',false,'message','Nhiệm vụ không thuộc lớp của em.');end if;
- if v_task.due_date is not null and current_date>v_task.due_date then return jsonb_build_object('success',false,'message','Đã quá hạn nộp bài. Em không thể nộp bổ sung nữa.');end if;
+ if v_task.due_date is not null and (now() at time zone 'Asia/Ho_Chi_Minh')::date>v_task.due_date then return jsonb_build_object('success',false,'message','Đã quá hạn nộp bài. Em không thể nộp bổ sung nữa.');end if;
  if length(trim(coalesce(p_answer_text,'')))=0 and (p_files is null or jsonb_array_length(p_files)=0) then return jsonb_build_object('success',false,'message','Hãy nhập nội dung bổ sung hoặc chọn ít nhất một tệp.');end if;
  insert into public.task_submissions(class_id,task_id,student_id,pet_id,answer_text,status,submitted_at,updated_at)
  values(v_class_id,p_task_id,v_student_id,v_pet_id,coalesce(nullif(trim(p_answer_text),''),''),'submitted',now(),now())
