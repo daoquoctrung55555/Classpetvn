@@ -4780,6 +4780,20 @@ async function spinStudentReward() {
     }
   }
 }
+function renderStudentTasks(tasks,account,classItem){
+const list=document.getElementById('studentTaskList');if(!list)return;
+list.innerHTML=tasks.length?tasks.map(task=>{
+const done=Array.isArray(task.completedPetIds)&&task.completedPetIds.includes(account.studentPetId),sub=task.submission;
+const status=done?'🟢 Đã hoàn thành · +'+task.exp+' EXP':sub?'📨 Đã nộp · Chờ giáo viên xem':'🟡 Chưa nộp bài';
+return '<article class="student-task"><b>🎯 '+escapeHtml(task.title)+' <span class="student-badge">+'+task.exp+' EXP</span></b><p>'+escapeHtml(task.description||'Nhiệm vụ của lớp')+'</p>'+(sub&&sub.answer_text?'<p><b>Bài đã nộp:</b><br>'+escapeHtml(sub.answer_text)+'</p>':'')+(sub&&sub.file_name?'<p>📎 '+escapeHtml(sub.file_name)+'</p>':'')+'<span class="student-status">'+status+'</span>'+(done?'':'<div class="student-submit-form"><textarea id="studentAnswer-'+task.id+'" rows="4" placeholder="Viết câu trả lời...">'+escapeHtml(sub?sub.answer_text||'':'')+'</textarea><label>Chụp ảnh hoặc tải tệp (10 MB)</label><input id="studentFile-'+task.id+'" type="file" accept="image/*,.pdf,.doc,.docx" capture="environment"><button type="button" onclick="submitStudentTask(\''+task.id+'\')">📤 Nộp bài</button></div>')+'</article>';
+}).join(''):'<div class="student-empty">Chưa có nhiệm vụ.</div>';
+}
+async function submitStudentTask(taskId){
+const a=window.studentAccount,c=window.studentClassItem,txt=document.getElementById('studentAnswer-'+taskId)?.value.trim()||'',file=document.getElementById('studentFile-'+taskId)?.files?.[0]||null;
+if(!a||!c)return toast('Vui lòng đăng nhập lại.');if(!txt&&!file)return toast('Hãy nhập bài hoặc chọn tệp.');if(file&&file.size>10485760)return toast('Tệp tối đa 10 MB.');
+try{let path=null;if(file){const n=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');path=c.id+'/'+taskId+'/'+a.studentPetId+'/'+Date.now()+'-'+n;const up=await supabaseClient.storage.from('classpet-task-submissions').upload(path,file,{upsert:true,contentType:file.type||'application/octet-stream'});if(up.error)throw up.error;}
+const r=await supabaseClient.rpc('student_submit_task',{p_class_code:c.code,p_student_name:a.studentName,p_pet_name:a.studentPetName,p_task_id:taskId,p_answer_text:txt,p_file_path:path,p_file_name:file?file.name:null,p_file_mime:file?file.type:null});if(r.error)throw r.error;if(!r.data?.success)throw new Error(r.data?.message||'Nộp bài lỗi.');toast('Đã nộp bài, giáo viên sẽ kiểm tra.');await refreshStudentPortal();}catch(e){console.error(e);toast('Nộp bài lỗi: '+(e.message||'Thử lại'));}
+}
 function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTasks = null) {
   window.studentClassItem = classItem; window.studentAccount = account;
   const username = account.username.toLowerCase();
@@ -4827,7 +4841,7 @@ function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTa
   document.getElementById('studentTopLevel').textContent = pets.length ? Math.max(...pets.map(pet => Number(pet.level || 1))) : 0;
   document.getElementById('studentAverageHealth').textContent = pets.length ? Math.round(pets.reduce((sum, pet) => sum + Number(pet.health ?? 100), 0) / pets.length) + '%' : '0%';
   updateStudentRewardUI(pets, account, classItem);
-  document.getElementById('studentTaskList').innerHTML = tasks.length ? tasks.map(task => { const completed = (Array.isArray(task.completedPetIds) && task.completedPetIds.includes(account.studentPetId)) || (Array.isArray(task.completed) && task.completed.includes(account.studentName)); return '<article class="student-task"><b>🎯 ' + escapeHtml(task.title) + ' <span class="student-badge">+' + task.exp + ' EXP</span></b><p>' + escapeHtml(task.description || 'Nhiệm vụ của lớp') + (task.dueDate ? ' · Hạn: ' + new Intl.DateTimeFormat('vi-VN').format(new Date(task.dueDate + 'T00:00:00')) : '') + '</p><span class="student-status ' + (completed ? 'done' : '') + '">' + (completed ? '🟢 Đã hoàn thành · +' + task.exp + ' EXP cho Pet' : '🟡 Chưa hoàn thành') + '</span></article>'; }).join('') : '<div class="student-empty">Chưa có nhiệm vụ.</div>';
+  renderStudentTasks(tasks, account, classItem);
   const sorted = [...pets].sort((a, b) => Number(b.level || 1) - Number(a.level || 1) || Number(b.exp || 0) - Number(a.exp || 0));
   const studentRankList = document.getElementById('studentRankingList');
   studentRankList.innerHTML = sorted.length ? sorted.map((pet, index) => '<div class="student-rank-row"><span class="student-rank-face"><model-viewer aria-hidden="true"></model-viewer><span class="student-rank-fallback">' + escapeHtml(pet.emoji || '🐱') + '</span></span><span class="student-rank-name">' + '<b>' + (index + 1) + '. ' + escapeHtml(pet.student) + '</b><small>🐾 ' + escapeHtml(pet.pet) + '</small>' + '</span><strong>Lv.' + (pet.level || 1) + ' · ' + (pet.exp || 0) + ' EXP</strong></div>').join('') : '<div class="student-empty">Chưa có dữ liệu xếp hạng.</div>';
