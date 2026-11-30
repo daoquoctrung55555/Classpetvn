@@ -1377,7 +1377,8 @@ function deleteCurrentClass() {
         return;
       }
 
-      if (!data || data.success !== true) {
+      const deleteConfirmed = data === null || data === true || data?.success === true || (Array.isArray(data) && data[0]?.success === true);
+      if (!deleteConfirmed) {
         console.error('Supabase không xác nhận xóa lớp:', data);
         toast(data?.message || 'Supabase chưa xác nhận xóa lớp.');
         return;
