@@ -577,6 +577,7 @@ body,.student-portal,.auth-card{
 @media(prefers-reduced-motion:reduce){.classpet-slogan{scroll-behavior:auto}}
 </style>
 
+<style id="classpet-demo-login-style">.demo-fill-button{margin-top:8px;padding:7px 12px;border:0;border-radius:8px;background:#6757f5;color:#fff;font:800 11px inherit;cursor:pointer}.demo-account-note{display:block;margin-top:7px;line-height:1.5;color:#8a86a8}</style>
 </head>
 <body>
 <div class="app">
@@ -727,7 +728,7 @@ body,.student-portal,.auth-card{
     <div class="auth-error" id="authError" aria-live="polite"></div>
     <button class="auth-submit" id="authSubmit" type="submit">Đăng nhập</button>
 
-    <div class="demo-account">Demo V1: teacher@classpet.vn · 123456</div>
+    <div class="demo-account"><strong>Tài khoản demo giáo viên</strong><br>teacher@classpet.vn · 123456<br><button type="button" id="demoFillButton" class="demo-fill-button">Điền tài khoản demo</button><small class="demo-account-note">Tài khoản cần được tạo trong Supabase Auth để đăng nhập được.</small></div>
     <div class="auth-switch"><span id="switchText">Chưa có tài khoản?</span> <button type="button" id="switchAuth">Đăng ký</button></div>
     </div>
     <div class="student-login" id="studentLoginFields">
@@ -5278,6 +5279,13 @@ function updateDate() {
   document.getElementById('dateText').textContent =
     date.charAt(0).toUpperCase() + date.slice(1) + ' · Hãy cùng quản lý lớp học nhé.';
 }
+
+document.getElementById('demoFillButton')?.addEventListener('click', () => {
+  document.getElementById('username').value = 'teacher@classpet.vn';
+  document.getElementById('password').value = '123456';
+  document.getElementById('authError').textContent = '';
+  document.getElementById('username').focus();
+});
 
 document.getElementById('loginForm').addEventListener('submit', async event => {
   event.preventDefault();
