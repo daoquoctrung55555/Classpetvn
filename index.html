@@ -4797,8 +4797,22 @@ const list=document.getElementById('studentTaskList');if(!list)return;
 list.innerHTML=tasks.length?tasks.map(task=>{
 const done=Array.isArray(task.completedPetIds)&&task.completedPetIds.includes(account.studentPetId),sub=task.submission;
 const status=done?'🟢 Đã hoàn thành · +'+task.exp+' EXP':sub?(sub.status==='reviewed'?'👀 Giáo viên đã xem bài':'📨 Đã nộp · Chờ giáo viên xem'):'🟡 Chưa nộp bài';
-return '<article class="student-task"><b>🎯 '+escapeHtml(task.title)+' <span class="student-badge">+'+task.exp+' EXP</span></b><p>'+escapeHtml(task.description||'Nhiệm vụ của lớp')+'</p>'+(sub&&sub.answer_text?'<p><b>Bài đã nộp:</b><br>'+escapeHtml(sub.answer_text)+'</p>':'')+(sub&&sub.file_name?'<p>📎 '+escapeHtml(sub.file_name)+'</p>':'')+'<span class="student-status">'+status+'</span>'+(done?'':'<div class="student-submit-form"><textarea id="studentAnswer-'+task.id+'" rows="4" placeholder="Viết câu trả lời...">'+escapeHtml(sub?sub.answer_text||'':'')+'</textarea><label>Chụp ảnh hoặc tải tệp (10 MB)</label><input id="studentFile-'+task.id+'" type="file" accept="image/*,.pdf,.doc,.docx" capture="environment"><button type="button" onclick="submitStudentTask(\''+task.id+'\')">📤 Nộp bài</button></div>')+'</article>';
+return '<article class="student-task"><b>🎯 '+escapeHtml(task.title)+' <span class="student-badge">+'+task.exp+' EXP</span></b><p>'+escapeHtml(task.description||'Nhiệm vụ của lớp')+'</p>'+(sub&&sub.answer_text?'<p><b>Bài đã nộp:</b><br>'+escapeHtml(sub.answer_text)+'</p>':'')+(sub&&sub.file_name?'<p>📎 '+escapeHtml(sub.file_name)+' <button type="button" class="student-submission-file" onclick="openStudentSubmissionFile(\''+escapeHtml(sub.file_path||'')+'\')">👁 Xem tệp đã nộp</button></p>':'')+'<span class="student-status">'+status+'</span>'+(done?'':'<div class="student-submit-form"><textarea id="studentAnswer-'+task.id+'" rows="4" placeholder="Viết câu trả lời...">'+escapeHtml(sub?sub.answer_text||'':'')+'</textarea><label>Chụp ảnh hoặc tải tệp (10 MB)</label><input id="studentFile-'+task.id+'" type="file" accept="image/*,.pdf,.doc,.docx" capture="environment"><button type="button" onclick="submitStudentTask(\''+task.id+'\')">📤 Nộp bài</button></div>')+'</article>';
 }).join(''):'<div class="student-empty">Chưa có nhiệm vụ.</div>';
+}
+async function openStudentSubmissionFile(filePath){
+ if(!filePath)return toast('Không tìm thấy đường dẫn tệp bài nộp.');
+ const tab=window.open('about:blank','_blank');
+ try{
+  const result=await supabaseClient.storage.from('classpet-task-submissions').createSignedUrl(filePath,300);
+  if(result.error)throw result.error;
+  if(tab)tab.location.href=result.data.signedUrl;
+  else window.location.href=result.data.signedUrl;
+ }catch(error){
+  if(tab)tab.close();
+  console.error('Không mở được tệp bài nộp:',error);
+  toast('Không mở được tệp: '+(error.message||'Kiểm tra quyền Storage'));
+ }
 }
 async function submitStudentTask(taskId){
 const a=window.studentAccount,c=window.studentClassItem,txt=document.getElementById('studentAnswer-'+taskId)?.value.trim()||'',file=document.getElementById('studentFile-'+taskId)?.files?.[0]||null;
