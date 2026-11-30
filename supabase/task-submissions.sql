@@ -425,3 +425,17 @@ end $$;
 revoke all on function public.student_submit_task(text,text,text,uuid,text,text,text,text) from public;
 grant execute on function public.student_submit_task(text,text,text,uuid,text,text,text,text) to anon,authenticated;
 notify pgrst,'reload schema';
+
+
+-- Allow authenticated teachers to create tasks only in their own class.
+alter table public.tasks enable row level security;
+drop policy if exists "ClassPet teachers create tasks in own class" on public.tasks;
+create policy "ClassPet teachers create tasks in own class"
+on public.tasks for insert to authenticated
+with check (
+  exists (
+    select 1 from public.classes c
+    where c.id = tasks.class_id
+      and c.teacher_id = auth.uid()
+  )
+);
