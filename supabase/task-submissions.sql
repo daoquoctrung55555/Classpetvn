@@ -404,3 +404,9 @@ begin
 end $$;
 revoke all on function public.teacher_get_class_task_submissions(uuid) from public;grant execute on function public.teacher_get_class_task_submissions(uuid) to authenticated;
 notify pgrst,'reload schema';
+
+
+-- Bài nộp không được học sinh tự xóa; chỉ được bổ sung thêm.
+drop function if exists public.student_delete_task_submission(text,text,text,uuid);
+drop policy if exists "ClassPet student delete own submitted task files" on storage.objects;
+notify pgrst,'reload schema';
