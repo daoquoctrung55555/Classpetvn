@@ -496,6 +496,8 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .scenery-bushes{left:35%;top:29%;font-size:35px;opacity:.8}
 .map-decor{z-index:3!important}.map-biome-title{z-index:6!important}
 @media(max-width:760px){.classpet-map-scenery{font-size:28px}.scenery-tree{font-size:38px}.scenery-mountain{font-size:42px}.scenery-flowers{font-size:25px}}
+
+.map-pet-marker{animation:none!important;transition:none!important;will-change:left,top!important;}
 </style>
 </head>
 <body>
@@ -5391,34 +5393,21 @@ function renderClassPetMap(){
  setClassPetMapTransform();
 }
 function classPetMapStartWalk(marker,host,seed){
- if(marker.dataset.walking==='1')return;
- marker.dataset.walking='1';
+ if(marker.dataset.walking==='1')return;marker.dataset.walking='1';
  let x=parseFloat(marker.style.left)||8,y=parseFloat(marker.style.top)||12;
- const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- marker.style.position='absolute';
- marker.style.willChange='left,top';
- marker.style.transition='left 4.8s cubic-bezier(.42,0,.3,1),top 4.8s cubic-bezier(.42,0,.3,1)';
  function walk(){
-  if(!marker.isConnected||document.getElementById('classPetMapSection')?.hidden||!document.getElementById('mainContent')?.classList.contains('classpet-map-mode')){marker.dataset.walking='0';return;}
-  if(reduced){marker.dataset.walking='0';return;}
-  const maxX=Math.max(10,Math.min(88,100-(marker.offsetWidth/Math.max(host.clientWidth,1))*100-3));
-  const maxY=Math.max(10,Math.min(82,100-(marker.offsetHeight/Math.max(host.clientHeight,1))*100-3));
-  const nx=6+Math.random()*maxX,ny=8+Math.random()*maxY;
-  const dx=(nx-x)*host.clientWidth/100;
-  const duration=3400+Math.random()*3600;
-  marker.style.transitionDuration=duration+'ms';
-  const wrap=marker.querySelector('.map-pet-model-wrap');
-  if(wrap){wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';wrap.style.transition='transform .35s ease';}
-  marker.style.left=nx+'%';marker.style.top=ny+'%';
-  x=nx;y=ny;
-  window.setTimeout(()=>{
-   if(!marker.isConnected)return;
-   const idle=350+Math.random()*1100;
-   window.setTimeout(walk,idle);
-  },duration);
+  if(!marker.isConnected){marker.dataset.walking='0';return;}
+  const section=document.getElementById('classPetMapSection'),main=document.getElementById('mainContent');
+  if(section?.hidden||!main?.classList.contains('classpet-map-mode')){window.setTimeout(walk,700);return;}
+  const hostW=Math.max(host.clientWidth,1),hostH=Math.max(host.clientHeight,1);
+  const maxX=Math.max(12,Math.min(88,100-(marker.offsetWidth/hostW)*100-5));
+  const maxY=Math.max(12,Math.min(82,100-(marker.offsetHeight/hostH)*100-5));
+  const nx=5+Math.random()*maxX,ny=7+Math.random()*maxY,dx=(nx-x)*hostW/100,duration=3800+Math.random()*2600;
+  const wrap=marker.querySelector('.map-pet-model-wrap');if(wrap)wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';
+  const anim=marker.animate([{left:x+'%',top:y+'%'},{left:nx+'%',top:ny+'%'}],{duration,easing:'ease-in-out',fill:'forwards'});
+  anim.onfinish=()=>{anim.onfinish=null;anim.cancel();x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';window.setTimeout(walk,450+Math.random()*900);};
  }
- // Begin after map layout has completed, then keep wandering while the map is open.
- window.setTimeout(walk,650+(seed%9)*240);
+ window.setTimeout(walk,300+(seed%5)*180);
 }
 (function setupClassPetMapControls(){
  const viewport=document.getElementById('classPetMapViewport');if(!viewport)return;
