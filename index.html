@@ -530,18 +530,18 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
   <div class="logo"><img class="logo-mark" src="assets/classpet-vn-logo-clean.png?v=20261118f" alt="ClassPet VN"><span class="logo-label">ClassPet VN</span><button class="sidebar-toggle" type="button" onclick="toggleTeacherSidebar()" aria-label="Thu gọn thanh điều hướng" title="Thu gọn thanh điều hướng">‹</button></div>
   <div class="section">Quản lý lớp</div>
   <div class="nav">
-    <button class="active" onclick="toast('Đang ở Tổng quan')"><span class="ico">⌂</span><span class="nav-label">Tổng quan</span></button>
-    <button onclick="document.getElementById('studentsPetsSection').scrollIntoView({ behavior: 'smooth', block: 'start' })"><span class="ico">👥</span><span class="nav-label">Học sinh & Pet</span></button>
+    <button class="active" onclick="showDashboard()"><span class="ico">⌂</span><span class="nav-label">Tổng quan</span></button>
+    <button onclick="classPetMapNavigateTo('studentsPetsSection',this)"><span class="ico">👥</span><span class="nav-label">Học sinh & Pet</span></button>
     <button id="classPetMapNavButton" onclick="openClassPetMap()"><span class="ico">🗺️</span><span class="nav-label">Thế giới Pet</span></button>
-    <button onclick="document.getElementById('tasksSection').scrollIntoView({ behavior: 'smooth', block: 'start' })"><span class="ico">🎯</span><span class="nav-label">Nhiệm vụ</span></button>
+    <button onclick="classPetMapNavigateTo('tasksSection',this)"><span class="ico">🎯</span><span class="nav-label">Nhiệm vụ</span></button>
   </div>
   <div class="section">Phân tích</div>
   <div class="nav">
-    <button onclick="document.getElementById('topPetsSection').scrollIntoView({ behavior: 'smooth', block: 'start' })"><span class="ico">🏆</span><span class="nav-label">Xếp hạng</span></button>
-    <button onclick="showStatistics()"><span class="ico">📊</span><span class="nav-label">Thống kê</span></button>
+    <button onclick="classPetMapNavigateTo('topPetsSection',this)"><span class="ico">🏆</span><span class="nav-label">Xếp hạng</span></button>
+    <button onclick="classPetMapNavigateTo('statisticsSection',this,'statistics')"><span class="ico">📊</span><span class="nav-label">Thống kê</span></button>
   </div>
   <div class="section">Hệ thống</div>
-  <div class="nav"><button onclick="openSettings()"><span class="ico">⚙️</span><span class="nav-label">Cài đặt</span></button><button onclick="openClassModal()"><span class="ico">＋</span><span class="nav-label">Tạo lớp mới</span></button></div>
+  <div class="nav"><button onclick="classPetMapNavigateTo('settingsSection',this)"><span class="ico">⚙️</span><span class="nav-label">Cài đặt</span></button><button onclick="openClassModal()"><span class="ico">＋</span><span class="nav-label">Tạo lớp mới</span></button></div>
   <div class="profile"><div class="avatar">👩‍🏫</div><div class="profile-info"><b id="profileName" style="font-size:12px;cursor:pointer" onclick="openProfileModal()" title="Đổi thông tin hồ sơ">Giáo viên</b><small id="profileSchool">Giáo viên chủ nhiệm</small><button class="logout" type="button" onclick="logout()">Đăng xuất</button></div></div>
 </aside>
 
@@ -5352,6 +5352,16 @@ try {
 <script id="classpet-world-map-script">
 let classPetMapZoom=0.68,classPetMapX=0,classPetMapY=0,classPetMapDragging=null;
 const classPetMapZoneNames={tropical:'Rừng nhiệt đới',snow:'Vùng băng tuyết',desert:'Sa mạc',meadow:'Rừng ôn đới & đồng cỏ',ocean:'Đại dương',fantasy:'Đảo thần tiên'};
+function classPetMapNavigateTo(targetId,button,mode){
+ const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
+ if(main?.classList.contains('classpet-map-mode'))showDashboard();
+ if(mode==='statistics'){showStatistics();return;}
+ const target=document.getElementById(targetId);
+ if(!target){if(targetId==='settingsSection'&&typeof openSettings==='function')openSettings();return;}
+ document.querySelectorAll('.nav button').forEach(item=>item.classList.remove('active'));
+ if(button)button.classList.add('active');
+ requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}));
+}
 function openClassPetMap(){
  const section=document.getElementById('classPetMapSection'),main=document.getElementById('mainContent');if(!section||!main)return;
  if(!main.classList.contains('classpet-map-mode')){main.dataset.mapReturnTitle=document.getElementById('welcomeTitle')?.textContent||'';main.dataset.mapReturnDate=document.getElementById('dateText')?.textContent||'';}
@@ -5382,6 +5392,8 @@ function classPetMapClimate(card){
 }
 function renderClassPetMap(){
  const world=document.getElementById('classPetMapWorld');if(!world)return;
+ // Remove all previous markers before rebuilding so repeated opens/refreshes never clone pets.
+ world.querySelectorAll('.map-pet-marker').forEach(marker=>{marker.getAnimations().forEach(animation=>animation.cancel());marker.remove();});
  world.querySelectorAll('.map-zone-pets').forEach(el=>el.innerHTML='');
  const cards=[...document.querySelectorAll('#pets .pet')];
  const empty=document.getElementById('classPetMapEmpty');if(empty)empty.hidden=cards.length>0;
