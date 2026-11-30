@@ -183,3 +183,7 @@ revoke all on function public.student_submit_task(text,text,text,uuid,text,text,
 grant execute on function public.student_submit_task(text,text,text,uuid,text,text,text,text) to anon, authenticated;
 revoke all on function public.student_get_task_submissions(text,text,text) from public;
 grant execute on function public.student_get_task_submissions(text,text,text) to anon, authenticated;
+
+
+-- Refresh PostgREST RPC schema cache after creating submission functions.
+notify pgrst, 'reload schema';
