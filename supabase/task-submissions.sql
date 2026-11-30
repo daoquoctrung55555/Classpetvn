@@ -244,3 +244,78 @@ revoke all on function public.student_delete_task_submission(text,text,text,uuid
 grant execute on function public.student_delete_task_submission(text,text,text,uuid) to anon, authenticated;
 
 notify pgrst, 'reload schema';
+
+
+-- Teacher-side secure access: use SECURITY DEFINER RPCs so the teacher UI
+-- does not depend on direct SELECT/UPDATE grants for task_submissions.
+create or replace function public.teacher_get_class_task_submissions(
+  p_class_id uuid
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_rows jsonb;
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.classes c
+    where c.id = p_class_id and c.teacher_id = auth.uid()
+  ) then
+    return jsonb_build_object('success',false,'message','Bạn không có quyền xem bài nộp của lớp này.');
+  end if;
+
+  select coalesce(
+    jsonb_agg(to_jsonb(sub) order by sub.submitted_at desc),
+    '[]'::jsonb
+  )
+  into v_rows
+  from public.task_submissions sub
+  where sub.class_id = p_class_id;
+
+  return jsonb_build_object('success',true,'submissions',v_rows);
+end;
+$$;
+
+create or replace function public.teacher_view_task_submission(
+  p_task_id uuid,
+  p_pet_id uuid
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sub public.task_submissions%rowtype;
+begin
+  if auth.uid() is null then
+    return jsonb_build_object('success',false,'message','Vui lòng đăng nhập giáo viên.');
+  end if;
+
+  select sub.* into v_sub
+  from public.task_submissions sub
+  join public.classes c on c.id = sub.class_id
+  where sub.task_id = p_task_id
+    and sub.pet_id = p_pet_id
+    and c.teacher_id = auth.uid()
+  limit 1;
+
+  if not found then
+    return jsonb_build_object('success',false,'message','Không tìm thấy bài nộp hoặc bạn không có quyền xem.');
+  end if;
+
+  update public.task_submissions
+  set status = 'reviewed', updated_at = now()
+  where id = v_sub.id
+  returning * into v_sub;
+
+  return jsonb_build_object('success',true,'submission',to_jsonb(v_sub));
+end;
+$$;
+
+revoke all on function public.teacher_get_class_task_submissions(uuid) from public;
+grant execute on function public.teacher_get_class_task_submissions(uuid) to authenticated;
+revoke all on function public.teacher_view_task_submission(uuid,uuid) from public;
+grant execute on function public.teacher_view_task_submission(uuid,uuid) to authenticated;
+
+notify pgrst, 'reload schema';
