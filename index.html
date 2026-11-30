@@ -4966,15 +4966,11 @@ async function refreshStudentPortal() {
       status: pet.status || 'alive'
     }));
 
-    const tasks = tasksResult.data.tasks.map(task => ({
-      id: task.id,
-      title: task.title || 'Nhiệm vụ',
-      description: task.description || '',
-      exp: Number(task.exp || 0),
-      dueDate: task.due_date || '',
-      completed: Boolean(task.completed),
-      completedPetIds: task.completed ? [account.studentPetId] : []
-    }));
+    const submissionsResult=await supabaseClient.rpc('student_get_task_submissions',{p_class_code:classItem.code,p_student_name:account.studentName,p_pet_name:account.studentPetName});
+    if(submissionsResult.error)throw submissionsResult.error;
+    if(!submissionsResult.data?.success||!Array.isArray(submissionsResult.data.submissions))throw new Error(submissionsResult.data?.message||'Không tải được bài nộp.');
+    const submissionByTask=Object.fromEntries(submissionsResult.data.submissions.map(item=>[String(item.task_id),item]));
+    const tasks=tasksResult.data.tasks.map(task=>({id:task.id,title:task.title||'Nhiệm vụ',description:task.description||'',exp:Number(task.exp||0),dueDate:task.due_date||'',completed:Boolean(task.completed),completedPetIds:task.completed?[account.studentPetId]:[],submission:submissionByTask[String(task.id)]||null}));
 
     renderStudentPortal(classItem, account, pets, tasks);
     toast('↻ Đã cập nhật Pet, nhiệm vụ và xếp hạng của lớp.');
@@ -5101,15 +5097,11 @@ async function enterStudentClass() {
       return;
     }
 
-    const classTasks = classTasksData.tasks.map(task => ({
-      id: task.id,
-      title: task.title || 'Nhiệm vụ',
-      description: task.description || '',
-      exp: Number(task.exp || 0),
-      dueDate: task.due_date || '',
-      completed: Boolean(task.completed),
-      completedPetIds: task.completed ? [studentAccount.studentPetId] : []
-    }));
+    const { data: submissionData, error: submissionError } = await supabaseClient.rpc('student_get_task_submissions', { p_class_code:code,p_student_name:name,p_pet_name:petName });
+    if(submissionError)throw submissionError;
+    if(!submissionData?.success||!Array.isArray(submissionData.submissions))throw new Error(submissionData?.message||'Không tải được bài nộp.');
+    const submissionByTask=Object.fromEntries(submissionData.submissions.map(item=>[String(item.task_id),item]));
+    const classTasks=classTasksData.tasks.map(task=>({id:task.id,title:task.title||'Nhiệm vụ',description:task.description||'',exp:Number(task.exp||0),dueDate:task.due_date||'',completed:Boolean(task.completed),completedPetIds:task.completed?[studentAccount.studentPetId]:[],submission:submissionByTask[String(task.id)]||null}));
 
     // Hiển thị cổng học sinh với Pet và nhiệm vụ mới nhất từ Supabase.
     document.getElementById('authScreen')?.classList.add('hidden');
