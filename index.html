@@ -448,12 +448,12 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .map-biome:before,.map-biome:after{display:none!important}
 .map-zone-pets{position:absolute!important;inset:0!important;pointer-events:none!important}
 .map-zone-pets .map-pet-marker{pointer-events:auto!important}
-.map-biome-tropical .map-zone-pets{clip-path:ellipse(27% 28% at 23% 24%)}
-.map-biome-snow .map-zone-pets{clip-path:ellipse(25% 27% at 76% 22%)}
-.map-biome-desert .map-zone-pets{clip-path:ellipse(27% 26% at 79% 65%)}
-.map-biome-meadow .map-zone-pets{clip-path:ellipse(31% 28% at 50% 47%)}
-.map-biome-ocean .map-zone-pets{clip-path:ellipse(25% 26% at 22% 73%)}
-.map-biome-fantasy .map-zone-pets{clip-path:ellipse(24% 23% at 55% 78%)}
+/* Pet positions are placed inside the soft climate region */
+/* Pet positions are placed inside the soft climate region */
+/* Pet positions are placed inside the soft climate region */
+/* Pet positions are placed inside the soft climate region */
+/* Pet positions are placed inside the soft climate region */
+/* Pet positions are placed inside the soft climate region */
 .map-biome-title{top:auto!important;left:auto!important;right:auto!important;z-index:4!important;padding:8px 12px!important;border-radius:13px!important;background:#ffffffb8!important;color:#34505b!important;text-shadow:none!important;box-shadow:0 3px 14px #32665b12!important;backdrop-filter:blur(5px);width:max-content;max-width:300px}
 .map-biome-title b{font-size:16px!important;font-weight:900!important;color:#294956!important}
 .map-biome-title small{font-size:10px!important;color:#54717b!important;font-weight:750!important}
@@ -5332,7 +5332,14 @@ function renderClassPetMap(){
   const zone=classPetMapClimate(card),host=world.querySelector('[data-map-zone="'+zone+'"] .map-zone-pets');if(!host)return;
   const zoneIndex=perZone[zone]||0;perZone[zone]=zoneIndex+1;
   const col=zoneIndex%3,row=Math.floor(zoneIndex/3);
-  const left=5+col*28+(row%2)*5,top=6+row*34;
+  const climateBounds={
+   tropical:{x:10,y:10,w:25,h:25},snow:{x:64,y:9,w:25,h:24},
+   desert:{x:66,y:53,w:26,h:25},meadow:{x:37,y:36,w:25,h:24},
+   ocean:{x:9,y:64,w:25,h:24},fantasy:{x:43,y:66,w:25,h:22}
+  };
+  const bounds=climateBounds[zone]||climateBounds.meadow;
+  const left=bounds.x+(col%3)*(bounds.w/3)+(row%2)*2;
+  const top=bounds.y+row*(bounds.h/3);
   const emoji=card.dataset.emoji||'🐾',student=card.querySelector('h4')?.textContent||'Học sinh';
   const petName=(card.querySelector('.meta span')?.textContent||'Pet').split(' · ')[0];
   const level=card.dataset.level||'1',model=card.querySelector('.pet-card-model')?.getAttribute('src')||petModelUrl(emoji);
