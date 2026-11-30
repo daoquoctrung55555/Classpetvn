@@ -5897,18 +5897,18 @@ function startClassPetRace(){
  const winnerIndex=Math.floor(Math.random()*runners.length),winner=runners[winnerIndex];
  // Ngẫu nhiên thứ tự hoàn thành; các quãng chạy chỉ tiến về phía trước, tốc độ biến đổi nhẹ để vượt mặt.
  const finishOrder=classPetRaceParticipants.map((item,index)=>({item,index,score:Math.random()})).sort((a,b)=>a.score-b.score);
- const targets=new Array(runners.length);finishOrder.forEach((entry,rank)=>{targets[entry.index]=rank===0?95:Math.max(58,92-rank*(30/Math.max(1,runners.length-1))+Math.random()*3);});
- targets[winnerIndex]=96;
+ const targets=new Array(runners.length);finishOrder.forEach((entry,rank)=>{targets[entry.index]=rank===0?83:Math.max(52,78-rank*(23/Math.max(1,runners.length-1))+Math.random()*2);});
+ targets[winnerIndex]=84;
  runners.forEach((runner,index)=>{
   runner.style.left='0%';runner.classList.remove('race-winner','race-overtake');
   const target=targets[index],raw=[0];for(let step=1;step<=10;step++)raw.push(raw[step-1]+(.55+Math.random()*1.35));
   const total=raw[10],points=raw.map((v,step)=>({left:(target*v/total)+'%',offset:step/10}));
   points[0].left='0%';points[10].left=target+'%';
-  const anim=runner.animate(points,{duration:10000,easing:'linear',fill:'forwards'});runner.dataset.raceAnimation='active';anim.onfinish=()=>{runner.dataset.raceAnimation='done';};
+  const anim=runner.animate(points,{duration:10000,easing:'ease-in-out',fill:'forwards'});runner.dataset.raceAnimation='active';anim.onfinish=()=>{runner.dataset.raceAnimation='done';};
   const face=runner.querySelector('.race-pet-face');if(face)face.style.animationDuration=(.7+Math.random()*.45)+'s';
  });
  let remaining=10;status.textContent='10 giây';classPetRaceTimer=window.setInterval(()=>{remaining--;status.textContent=remaining>0?remaining+' giây':'VỀ ĐÍCH!';if(remaining<=0){clearInterval(classPetRaceTimer);classPetRaceTimer=null;
-  runners.forEach(r=>r.getAnimations().forEach(a=>a.cancel()));winner.style.left='96%';winner.classList.add('race-winner');
+  runners.forEach(r=>r.getAnimations().forEach(a=>a.cancel()));winner.style.left='84%';winner.classList.add('race-winner');
   const item=classPetRaceParticipants[winnerIndex],name=item?.name||'Pet';const face=winner.querySelector('.race-pet-face');if(face&&!face.querySelector('model-viewer'))face.textContent='🏆';
   result.textContent='🏆 '+name+' VỀ ĐÍCH ĐẦU TIÊN! 🥳';result.classList.add('show');status.textContent='Đã kết thúc';start.disabled=false;start.textContent='↻ ĐUA LẠI';classPetRaceRunning=false;
   const ordered=classPetRaceParticipants.map((item,index)=>({item,index,finish:targets[index]})).sort((a,b)=>b.finish-a.finish).map(entry=>entry.item);
