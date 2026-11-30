@@ -308,6 +308,18 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .auth-switch{padding-bottom:2px}
 @media(max-height:760px){.auth-bg{align-items:flex-start}.auth-card{margin-block:auto;max-height:calc(100dvh - 24px);padding-top:14px;padding-bottom:14px}.auth-logo{margin-bottom:9px}.auth-logo img{width:min(96px,36%);max-height:78px}.classpet-slogan-auth{margin-top:4px!important}.auth-card>p{margin-bottom:8px}.auth-label{margin-top:8px}.auth-input{height:39px}.auth-submit{height:40px;margin-top:11px}.demo-account{margin-top:9px;padding:8px}.auth-switch{margin-top:10px}}
 @media(max-width:420px){.auth-bg{padding:10px}.auth-card{width:100%;border-radius:18px;padding-left:16px;padding-right:16px}.auth-logo img{width:min(100px,38%)}}
+
+.forgot-password-link{display:block;width:100%;margin:8px 0 0;text-align:right;border:0;background:transparent;color:#6757f5;font-size:11px;font-weight:750;cursor:pointer;padding:4px 0}
+.reset-password-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:#17152b88;backdrop-filter:blur(6px)}
+.reset-password-card{box-sizing:border-box;width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:25px;background:#fff;border-radius:20px;box-shadow:0 25px 80px #17152b55}
+.reset-password-card h2{margin:0 0 8px;font-size:21px;color:#26233b}
+.reset-password-card p{margin:0 0 14px;font-size:12px;line-height:1.55;color:#73758a}
+.reset-password-card .auth-input{box-sizing:border-box;margin:5px 0 12px}
+.reset-password-message{min-height:18px;margin:4px 0 10px;color:#6757f5;font-size:11px;line-height:1.5}
+.reset-password-actions{display:flex;gap:9px}
+.reset-password-actions button{flex:1;height:42px;border:0;border-radius:10px;font-weight:800;cursor:pointer}
+.reset-password-cancel{background:#f1f0f8;color:#5f6073}
+@media(max-height:760px){.reset-password-card{padding:18px}}
 </style>
 
 <style id="classpet-world-map-styles">
@@ -5453,6 +5465,91 @@ toast('Đăng nhập thành công!');
     error.textContent = 'Có lỗi xảy ra khi đăng nhập.';
   }
 });
+
+(function setupPasswordRecovery(){
+  const emailInput=document.getElementById('username');
+  const errorBox=document.getElementById('authError');
+  const forgot=document.createElement('button');
+  forgot.type='button';
+  forgot.className='forgot-password-link';
+  forgot.textContent='Quên mật khẩu?';
+  forgot.id='forgotPasswordButton';
+  document.getElementById('password').insertAdjacentElement('afterend',forgot);
+
+  forgot.addEventListener('click',async()=>{
+    const email=emailInput.value.trim();
+    errorBox.textContent='';
+    if(!email||!email.includes('@')){
+      errorBox.textContent='Hãy nhập email tài khoản vào ô Email trước.';
+      emailInput.focus();
+      return;
+    }
+    forgot.disabled=true;
+    forgot.textContent='Đang gửi email...';
+    try{
+      const redirectTo=window.location.origin+window.location.pathname;
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
+      if(error) throw error;
+      errorBox.textContent='Đã yêu cầu gửi liên kết đặt lại mật khẩu. Hãy kiểm tra hộp thư và mục Spam.';
+    }catch(err){
+      console.error('Gửi email đặt lại mật khẩu lỗi:',err);
+      errorBox.textContent='Không gửi được email đặt lại mật khẩu. Hãy kiểm tra cấu hình Email/Supabase.';
+    }finally{
+      forgot.disabled=false;
+      forgot.textContent='Quên mật khẩu?';
+    }
+  });
+
+  function showPasswordUpdate(){
+    if(document.getElementById('resetPasswordOverlay')) return;
+    const overlay=document.createElement('div');
+    overlay.className='reset-password-overlay';
+    overlay.id='resetPasswordOverlay';
+    overlay.innerHTML=`
+      <form class="reset-password-card" id="resetPasswordForm">
+        <h2>🔐 Đặt mật khẩu mới</h2>
+        <p>Nhập mật khẩu mới cho tài khoản ClassPet của bạn.</p>
+        <label class="auth-label" for="resetNewPassword">Mật khẩu mới</label>
+        <input class="auth-input" id="resetNewPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="Ít nhất 6 ký tự">
+        <label class="auth-label" for="resetConfirmPassword">Nhập lại mật khẩu</label>
+        <input class="auth-input" id="resetConfirmPassword" type="password" minlength="6" autocomplete="new-password" required placeholder="Nhập lại mật khẩu mới">
+        <div class="reset-password-message" id="resetPasswordMessage" aria-live="polite"></div>
+        <div class="reset-password-actions">
+          <button class="reset-password-cancel" type="button" id="resetPasswordCancel">Đóng</button>
+          <button class="auth-submit" style="margin:0" type="submit" id="resetPasswordSubmit">Lưu mật khẩu</button>
+        </div>
+      </form>`;
+    document.body.appendChild(overlay);
+    document.getElementById('resetPasswordCancel').addEventListener('click',()=>overlay.remove());
+    document.getElementById('resetPasswordForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const pass=document.getElementById('resetNewPassword').value;
+      const confirm=document.getElementById('resetConfirmPassword').value;
+      const msg=document.getElementById('resetPasswordMessage');
+      const submit=document.getElementById('resetPasswordSubmit');
+      msg.textContent='';
+      if(pass.length<6){msg.textContent='Mật khẩu cần ít nhất 6 ký tự.';return;}
+      if(pass!==confirm){msg.textContent='Hai mật khẩu chưa khớp.';return;}
+      submit.disabled=true;submit.textContent='Đang lưu...';
+      try{
+        const {error}=await supabaseClient.auth.updateUser({password:pass});
+        if(error) throw error;
+        msg.textContent='Đã đổi mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.';
+        submit.textContent='Đã lưu';
+        setTimeout(()=>overlay.remove(),1500);
+      }catch(err){
+        console.error('Đổi mật khẩu lỗi:',err);
+        msg.textContent='Không đổi được mật khẩu. Hãy mở lại liên kết đặt lại mật khẩu trong email.';
+        submit.disabled=false;submit.textContent='Lưu mật khẩu';
+      }
+    });
+  }
+  supabaseClient.auth.onAuthStateChange((event)=>{
+    if(event==='PASSWORD_RECOVERY') showPasswordUpdate();
+  });
+  if(window.location.hash.includes('type=recovery')) setTimeout(showPasswordUpdate,0);
+})();
+
 document.getElementById('switchAuth').addEventListener('click', () => {
   isRegisterMode = !isRegisterMode;
   document.getElementById('authTitle').textContent = isRegisterMode ? 'Đăng ký giáo viên' : 'Đăng nhập giáo viên';
