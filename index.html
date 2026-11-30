@@ -3242,7 +3242,7 @@ async function renderTasks() {
                               : 'Hoàn thành'
                           }
                         </button>
-                        <button type="button" class="task-submission-view" ${submitted ? '' : 'disabled'} onclick="viewTaskSubmission('${task.id}','${pet.dataset.id}')">${submitted ? '📄 Xem bài' : 'Chưa nộp'}</button>
+                        <button type="button" class="task-submission-view" ${submitted ? '' : 'disabled'} onclick="viewStudentSubmissions('${pet.dataset.id}')">${submitted ? '📚 Bài đã nộp' : 'Chưa nộp'}</button>
 
                       </div>
                     `;
