@@ -117,6 +117,15 @@ button,input,select{font:inherit}.app{display:flex;min-height:100vh}.sidebar{wid
 .nav-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:720px){.sidebar-toggle{display:none}}
 
+/* Thanh chức năng bên trái có thể cuộn khi danh sách mục dài */
+.sidebar{height:100vh;max-height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#c9c5f7 transparent;padding-bottom:12px}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:#c9c5f7;border-radius:99px}
+.sidebar .profile{position:sticky;bottom:0;left:auto;right:auto;margin-top:18px;flex:0 0 auto;background:#fff;z-index:2}
+.dark-mode .sidebar .profile{background:var(--surface)}
+.sidebar.collapsed .profile{left:auto;right:auto}
+
+
 
 /* Tăng độ tương phản chữ trên cả hai chế độ giao diện */
 body:not(.dark-mode){color:#111827}
