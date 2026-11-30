@@ -187,3 +187,60 @@ grant execute on function public.student_get_task_submissions(text,text,text) to
 
 -- Refresh PostgREST RPC schema cache after creating submission functions.
 notify pgrst, 'reload schema';
+
+
+-- Allow a student to remove the current uploaded file before deleting its
+-- submission row. The validator only permits paths that belong to an existing
+-- submission in this bucket.
+drop policy if exists "ClassPet student delete own submitted task files" on storage.objects;
+create policy "ClassPet student delete own submitted task files"
+on storage.objects for delete to anon, authenticated
+using (
+  bucket_id = 'classpet-task-submissions'
+  and public.classpet_validate_submission_object(storage.objects.name,true)
+);
+
+-- Student-authorized removal of the submission record.
+create or replace function public.student_delete_task_submission(
+  p_class_code text,
+  p_student_name text,
+  p_pet_name text,
+  p_task_id uuid
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_login jsonb;
+  v_class_id uuid;
+  v_student_id uuid;
+  v_pet_id uuid;
+begin
+  v_login := public.student_login_by_class_code(p_class_code,p_student_name,p_pet_name);
+  if coalesce((v_login->>'success')::boolean,false) is not true then
+    return jsonb_build_object('success',false,'message',coalesce(v_login->>'message','Không xác thực được học sinh.'));
+  end if;
+
+  v_class_id := (v_login->>'class_id')::uuid;
+  v_student_id := (v_login->>'student_id')::uuid;
+  v_pet_id := (v_login->>'pet_id')::uuid;
+
+  delete from public.task_submissions
+  where class_id = v_class_id
+    and task_id = p_task_id
+    and student_id = v_student_id
+    and pet_id = v_pet_id;
+
+  if not found then
+    return jsonb_build_object('success',false,'message','Không tìm thấy bài nộp để xoá.');
+  end if;
+
+  return jsonb_build_object('success',true,'message','Đã xoá bài nộp.');
+end;
+$$;
+
+revoke all on function public.student_delete_task_submission(text,text,text,uuid) from public;
+grant execute on function public.student_delete_task_submission(text,text,text,uuid) to anon, authenticated;
+
+notify pgrst, 'reload schema';
