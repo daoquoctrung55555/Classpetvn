@@ -3121,7 +3121,7 @@ async function renderTasks() {
     );
 
     const pets =
-      [...document.querySelectorAll('.pet')];
+      [...document.querySelectorAll('#pets .pet')].filter(pet => pet.querySelector('h4'));
 
     // 3. Hiển thị nhiệm vụ
     list.innerHTML = tasks.map(task => {
