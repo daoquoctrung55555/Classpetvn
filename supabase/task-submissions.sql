@@ -322,3 +322,85 @@ revoke all on function public.teacher_view_task_submission(uuid,uuid) from publi
 grant execute on function public.teacher_view_task_submission(uuid,uuid) to authenticated;
 
 notify pgrst, 'reload schema';
+
+
+-- ClassPet: bổ sung nhiều tệp, nộp bổ sung không ghi đè/xóa, khóa nộp khi quá hạn.
+create table if not exists public.task_submission_files (
+ id uuid primary key default gen_random_uuid(),
+ submission_id uuid not null references public.task_submissions(id) on delete cascade,
+ class_id uuid not null references public.classes(id) on delete cascade,
+ task_id uuid not null references public.tasks(id) on delete cascade,
+ pet_id uuid not null references public.pets(id) on delete cascade,
+ file_path text not null unique,
+ file_name text not null,
+ file_mime text,
+ submitted_at timestamptz not null default now()
+);
+alter table public.task_submission_files enable row level security;
+drop policy if exists "Teachers read own class submission files metadata" on public.task_submission_files;
+create policy "Teachers read own class submission files metadata" on public.task_submission_files for select to authenticated
+using (exists(select 1 from public.classes c where c.id=task_submission_files.class_id and c.teacher_id=auth.uid()));
+
+create or replace function public.classpet_validate_submission_object(p_object_name text,p_require_submission boolean default false)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare v_parts text[]; v_class_id uuid; v_task_id uuid; v_pet_id uuid; v_valid boolean;
+begin
+ v_parts:=string_to_array(coalesce(p_object_name,''),'/');
+ if array_length(v_parts,1)<4 or v_parts[1]!~*'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' or v_parts[2]!~*'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' or v_parts[3]!~*'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return false; end if;
+ v_class_id:=v_parts[1]::uuid;v_task_id:=v_parts[2]::uuid;v_pet_id:=v_parts[3]::uuid;
+ select exists(select 1 from public.tasks t join public.pets p on p.id=v_pet_id join public.students st on st.id=p.student_id where t.id=v_task_id and t.class_id=v_class_id and st.class_id=v_class_id) into v_valid;
+ if not v_valid then return false; end if;
+ if p_require_submission then return exists(select 1 from public.task_submissions sub where sub.file_path=p_object_name and sub.class_id=v_class_id and sub.task_id=v_task_id and sub.pet_id=v_pet_id) or exists(select 1 from public.task_submission_files sf where sf.file_path=p_object_name and sf.class_id=v_class_id and sf.task_id=v_task_id and sf.pet_id=v_pet_id); end if;
+ return true;
+end $$;
+revoke all on function public.classpet_validate_submission_object(text,boolean) from public;
+grant execute on function public.classpet_validate_submission_object(text,boolean) to anon,authenticated;
+
+create or replace function public.student_append_task_submission(
+ p_class_code text,p_student_name text,p_pet_name text,p_task_id uuid,p_answer_text text default '',p_files jsonb default '[]'::jsonb
+) returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_login jsonb;v_task public.tasks%rowtype;v_class_id uuid;v_student_id uuid;v_pet_id uuid;v_sub public.task_submissions%rowtype;v_file jsonb;v_path text;v_name text;v_mime text;v_added integer:=0;
+begin
+ v_login:=public.student_login_by_class_code(p_class_code,p_student_name,p_pet_name);
+ if coalesce((v_login->>'success')::boolean,false) is not true then return jsonb_build_object('success',false,'message',coalesce(v_login->>'message','Không xác thực được học sinh.'));end if;
+ v_class_id:=(v_login->>'class_id')::uuid;v_student_id:=(v_login->>'student_id')::uuid;v_pet_id:=(v_login->>'pet_id')::uuid;
+ select * into v_task from public.tasks where id=p_task_id and class_id=v_class_id;
+ if not found then return jsonb_build_object('success',false,'message','Nhiệm vụ không thuộc lớp của em.');end if;
+ if v_task.due_date is not null and current_date>v_task.due_date then return jsonb_build_object('success',false,'message','Đã quá hạn nộp bài. Em không thể nộp bổ sung nữa.');end if;
+ if length(trim(coalesce(p_answer_text,'')))=0 and (p_files is null or jsonb_array_length(p_files)=0) then return jsonb_build_object('success',false,'message','Hãy nhập nội dung bổ sung hoặc chọn ít nhất một tệp.');end if;
+ insert into public.task_submissions(class_id,task_id,student_id,pet_id,answer_text,status,submitted_at,updated_at)
+ values(v_class_id,p_task_id,v_student_id,v_pet_id,coalesce(nullif(trim(p_answer_text),''),''),'submitted',now(),now())
+ on conflict(task_id,pet_id) do update set answer_text=case when trim(coalesce(excluded.answer_text,''))='' then task_submissions.answer_text when trim(coalesce(task_submissions.answer_text,''))='' then excluded.answer_text else task_submissions.answer_text||E'\n\n--- Bổ sung lúc '||to_char(now(),'DD/MM/YYYY HH24:MI')||' ---\n'||excluded.answer_text end,status='submitted',updated_at=now()
+ returning * into v_sub;
+ for v_file in select value from jsonb_array_elements(coalesce(p_files,'[]'::jsonb)) loop
+  v_path:=v_file->>'file_path';v_name:=coalesce(v_file->>'file_name','Tệp đính kèm');v_mime:=v_file->>'file_mime';
+  if v_path is null or v_path not like v_class_id::text||'/'||p_task_id::text||'/'||v_pet_id::text||'/%' then return jsonb_build_object('success',false,'message','Đường dẫn tệp không hợp lệ.');end if;
+  insert into public.task_submission_files(submission_id,class_id,task_id,pet_id,file_path,file_name,file_mime) values(v_sub.id,v_class_id,p_task_id,v_pet_id,v_path,v_name,v_mime) on conflict(file_path) do nothing;
+  v_added:=v_added+1;
+ end loop;
+ return jsonb_build_object('success',true,'message','Đã bổ sung bài nộp.','files_added',v_added);
+end $$;
+revoke all on function public.student_append_task_submission(text,text,text,uuid,text,jsonb) from public;
+grant execute on function public.student_append_task_submission(text,text,text,uuid,text,jsonb) to anon,authenticated;
+
+create or replace function public.student_get_task_submissions(p_class_code text,p_student_name text,p_pet_name text)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_login jsonb;v_pet_id uuid;v_class_id uuid;v_rows jsonb;
+begin
+ v_login:=public.student_login_by_class_code(p_class_code,p_student_name,p_pet_name);if coalesce((v_login->>'success')::boolean,false) is not true then return jsonb_build_object('success',false,'message',coalesce(v_login->>'message','Không xác thực được học sinh.'));end if;
+ v_pet_id:=(v_login->>'pet_id')::uuid;v_class_id:=(v_login->>'class_id')::uuid;
+ select coalesce(jsonb_agg(to_jsonb(sub)||jsonb_build_object('files',coalesce((select jsonb_agg(to_jsonb(sf) order by sf.submitted_at) from public.task_submission_files sf where sf.submission_id=sub.id),'[]'::jsonb)) order by sub.submitted_at desc),'[]'::jsonb) into v_rows from public.task_submissions sub where sub.pet_id=v_pet_id and sub.class_id=v_class_id;
+ return jsonb_build_object('success',true,'submissions',v_rows);
+end $$;
+revoke all on function public.student_get_task_submissions(text,text,text) from public;grant execute on function public.student_get_task_submissions(text,text,text) to anon,authenticated;
+
+create or replace function public.teacher_get_class_task_submissions(p_class_id uuid)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_rows jsonb;
+begin
+ if auth.uid() is null or not exists(select 1 from public.classes c where c.id=p_class_id and c.teacher_id=auth.uid()) then return jsonb_build_object('success',false,'message','Bạn không có quyền xem bài nộp của lớp này.');end if;
+ select coalesce(jsonb_agg(to_jsonb(sub)||jsonb_build_object('files',coalesce((select jsonb_agg(to_jsonb(sf) order by sf.submitted_at) from public.task_submission_files sf where sf.submission_id=sub.id),'[]'::jsonb)) order by sub.submitted_at desc),'[]'::jsonb) into v_rows from public.task_submissions sub where sub.class_id=p_class_id;
+ return jsonb_build_object('success',true,'submissions',v_rows);
+end $$;
+revoke all on function public.teacher_get_class_task_submissions(uuid) from public;grant execute on function public.teacher_get_class_task_submissions(uuid) to authenticated;
+notify pgrst,'reload schema';
