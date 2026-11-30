@@ -2662,47 +2662,13 @@ function showEvolutionNotice(pet, petName, newLevel) {
 
 
 async function viewStudentSubmissions(petId){
- const pet=[...document.querySelectorAll('#pets .pet')].find(item=>item.dataset.id===petId);
- const studentName=pet?.querySelector('h4')?.textContent||'Học sinh';
- let modal=document.getElementById('studentSubmissionsModal');
- if(!modal){
-  modal=document.createElement('div');modal.id='studentSubmissionsModal';
-  modal.style.cssText='position:fixed;inset:0;z-index:99999;background:#101426b8;display:flex;align-items:center;justify-content:center;padding:18px;';
-  modal.innerHTML='<section style="background:var(--surface,#fff);color:var(--text,#111827);width:min(760px,100%);max-height:88vh;overflow:auto;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px"><div><h2 id="studentSubmissionsTitle" style="margin:0;font-size:20px">Bài đã nộp</h2><p style="margin:5px 0 0;color:var(--muted,#667085);font-size:13px">Chọn bài muốn xem. Tệp chỉ mở khi bạn nhấn nút.</p></div><button type="button" id="studentSubmissionsClose" class="primary">Đóng</button></header><div id="studentSubmissionsBody">Đang tải bài nộp…</div></section>';
-  document.body.appendChild(modal);
-  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
-  modal.querySelector('#studentSubmissionsClose').addEventListener('click',()=>modal.remove());
- }
- modal.querySelector('#studentSubmissionsTitle').textContent='Bài đã nộp — '+studentName;
- const body=modal.querySelector('#studentSubmissionsBody');body.innerHTML='<p>Đang tải bài nộp…</p>';
- try{
-  const {data,error}=await supabaseClient.rpc('teacher_get_class_task_submissions',{p_class_id:currentClass.id});
-  if(error)throw error;
-  if(!data?.success)throw new Error(data?.message||'Không tải được danh sách bài nộp.');
-  const rows=(Array.isArray(data.submissions)?data.submissions:[]).filter(row=>String(row.pet_id)===String(petId)).sort((a,b)=>new Date(b.submitted_at||0)-new Date(a.submitted_at||0));
-  const tasksResult=await supabaseClient.from('tasks').select('id,title').eq('class_id',currentClass.id);
-  if(tasksResult.error)throw tasksResult.error;
-  const taskNames=new Map((tasksResult.data||[]).map(task=>[String(task.id),task.title]));
-  if(!rows.length){body.innerHTML='<p>Học sinh này chưa nộp bài nào.</p>';return;}
-  body.innerHTML=rows.map((row,index)=>{
-   const title=taskNames.get(String(row.task_id))||'Nhiệm vụ';
-   const date=row.submitted_at?new Date(row.submitted_at).toLocaleString('vi-VN'):'';
-   return '<article style="border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:13px;margin:10px 0"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><strong>'+escapeHtml(title)+'</strong><div style="font-size:12px;color:var(--muted,#667085);margin-top:4px">'+escapeHtml(date)+' · '+(row.status==='reviewed'?'Đã xem':'Đã nộp')+'</div></div><button type="button" class="primary student-submission-select" data-index="'+index+'">Xem bài này</button></div><div class="student-submission-detail" data-detail="'+index+'" hidden style="margin-top:12px;border-top:1px solid var(--line,#e5e7eb);padding-top:12px"><p style="white-space:pre-wrap;margin:0 0 10px">'+escapeHtml(row.answer_text||'Không có nội dung văn bản.')+'</p>'+(row.file_path?'<button type="button" class="primary student-submission-file" data-index="'+index+'">Mở tệp đính kèm'+(row.file_name?' · '+escapeHtml(row.file_name):'')+'</button>':'<span style="font-size:12px;color:var(--muted,#667085)">Không có tệp đính kèm.</span>')+'</div></article>';
-  }).join('');
-  body.querySelectorAll('.student-submission-select').forEach(button=>button.addEventListener('click',()=>{
-   const detail=body.querySelector('[data-detail="'+button.dataset.index+'"]');
-   detail.hidden=!detail.hidden;button.textContent=detail.hidden?'Xem bài này':'Thu gọn';
-  }));
-  body.querySelectorAll('.student-submission-file').forEach(button=>button.addEventListener('click',async()=>{
-   const row=rows[Number(button.dataset.index)];button.disabled=true;button.textContent='Đang tạo liên kết…';
-   try{
-    const result=await supabaseClient.storage.from('classpet-task-submissions').createSignedUrl(row.file_path,300);
-    if(result.error)throw result.error;
-    window.open(result.data.signedUrl,'_blank','noopener');
-    button.textContent='Mở lại tệp'+(row.file_name?' · '+row.file_name:'');
-   }catch(error){console.error('Open submission file error:',error);toast('Không mở được tệp: '+(error.message||'Lỗi'));button.textContent='Thử mở lại tệp';}
-   finally{button.disabled=false;}
-  }));
+ const pet=[...document.querySelectorAll('#pets .pet')].find(item=>item.dataset.id===petId),studentName=pet?.querySelector('h4')?.textContent||'Học sinh';let modal=document.getElementById('studentSubmissionsModal');
+ if(!modal){modal=document.createElement('div');modal.id='studentSubmissionsModal';modal.style.cssText='position:fixed;inset:0;z-index:99999;background:#101426b8;display:flex;align-items:center;justify-content:center;padding:18px;';modal.innerHTML='<section style="background:var(--surface,#fff);color:var(--text,#111827);width:min(760px,100%);max-height:88vh;overflow:auto;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0005"><header style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px"><div><h2 id="studentSubmissionsTitle" style="margin:0;font-size:20px">Bài đã nộp</h2><p style="margin:5px 0 0;color:var(--muted,#667085);font-size:13px">Chọn bài muốn xem. Tệp chỉ mở khi bạn nhấn.</p></div><button type="button" id="studentSubmissionsClose" class="primary">Đóng</button></header><div id="studentSubmissionsBody">Đang tải…</div></section>';document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});modal.querySelector('#studentSubmissionsClose').addEventListener('click',()=>modal.remove());}
+ modal.querySelector('#studentSubmissionsTitle').textContent='Bài đã nộp — '+studentName;const body=modal.querySelector('#studentSubmissionsBody');body.innerHTML='<p>Đang tải bài nộp…</p>';
+ try{const {data,error}=await supabaseClient.rpc('teacher_get_class_task_submissions',{p_class_id:currentClass.id});if(error)throw error;if(!data?.success)throw new Error(data?.message||'Không tải được danh sách bài nộp.');const rows=(Array.isArray(data.submissions)?data.submissions:[]).filter(row=>String(row.pet_id)===String(petId)).sort((x,y)=>new Date(y.submitted_at||0)-new Date(x.submitted_at||0));const tr=await supabaseClient.from('tasks').select('id,title').eq('class_id',currentClass.id);if(tr.error)throw tr.error;const names=new Map((tr.data||[]).map(t=>[String(t.id),t.title]));if(!rows.length){body.innerHTML='<p>Học sinh này chưa nộp bài nào.</p>';return;}
+ body.innerHTML=rows.map((row,index)=>{let files=[...(Array.isArray(row.files)?row.files:[])];if(row.file_path&&!files.some(f=>f.file_path===row.file_path))files.unshift({file_path:row.file_path,file_name:row.file_name||'Tệp đã nộp'});const fileHtml=files.length?'<div style="margin-top:10px"><b>📎 Tệp ('+files.length+')</b>'+files.map((f,fi)=>'<p style="margin:6px 0">'+(fi+1)+'. '+escapeHtml(f.file_name||'Tệp')+' <button type="button" class="primary submission-file-open" data-row="'+index+'" data-file="'+fi+'">Mở tệp</button></p>').join('')+'</div>':'<p>Không có tệp đính kèm.</p>';return '<article style="border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:13px;margin:10px 0"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><strong>'+escapeHtml(names.get(String(row.task_id))||'Nhiệm vụ')+'</strong><div style="font-size:12px;color:var(--muted,#667085);margin-top:4px">'+escapeHtml(row.submitted_at?new Date(row.submitted_at).toLocaleString('vi-VN'):'')+' · '+(row.status==='reviewed'?'Đã xem':'Đã nộp')+'</div></div><button type="button" class="primary submission-detail-toggle" data-index="'+index+'">Xem bài này</button></div><div class="submission-detail" data-detail="'+index+'" hidden style="margin-top:12px;border-top:1px solid var(--line,#e5e7eb);padding-top:12px"><p style="white-space:pre-wrap;margin:0 0 10px">'+escapeHtml(row.answer_text||'Không có nội dung văn bản.')+'</p>'+fileHtml+'</div></article>';}).join('');
+ body.querySelectorAll('.submission-detail-toggle').forEach(button=>button.addEventListener('click',()=>{const detail=body.querySelector('[data-detail="'+button.dataset.index+'"]');detail.hidden=!detail.hidden;button.textContent=detail.hidden?'Xem bài này':'Thu gọn';}));
+ body.querySelectorAll('.submission-file-open').forEach(button=>button.addEventListener('click',async()=>{const row=rows[Number(button.dataset.row)],files=[...(Array.isArray(row.files)?row.files:[])];if(row.file_path&&!files.some(f=>f.file_path===row.file_path))files.unshift({file_path:row.file_path,file_name:row.file_name});const file=files[Number(button.dataset.file)];button.disabled=true;try{const res=await supabaseClient.storage.from('classpet-task-submissions').createSignedUrl(file.file_path,300);if(res.error)throw res.error;window.open(res.data.signedUrl,'_blank','noopener');}catch(err){toast('Không mở được tệp: '+(err.message||'Lỗi'));}finally{button.disabled=false;}}));
  }catch(error){console.error('Load student submissions error:',error);body.innerHTML='<p>Không tải được bài nộp: '+escapeHtml(error.message||'Lỗi')+'</p>';}
 }
 
