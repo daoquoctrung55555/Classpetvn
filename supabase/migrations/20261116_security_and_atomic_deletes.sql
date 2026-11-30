@@ -155,6 +155,20 @@ create policy "Teachers can insert activities in own classes" on public.activiti
       where c.id = activities.class_id and c.teacher_id = auth.uid())
   );
 
+-- Teacher backup needs read access to feed logs belonging to their own class.
+drop policy if exists "Teachers can read pet feed logs in own classes" on public.pet_feed_logs;
+create policy "Teachers can read pet feed logs in own classes" on public.pet_feed_logs
+  for select to authenticated using (
+    exists (
+      select 1
+      from public.pets p
+      join public.students s on s.id = p.student_id
+      join public.classes c on c.id = s.class_id
+      where p.id = pet_feed_logs.pet_id
+        and c.teacher_id = auth.uid()
+    )
+  );
+
 -- Reward history: validate that class, student and pet all belong together.
 drop policy if exists "Teachers can read reward logs in own classes" on public.student_reward_logs;
 drop policy if exists "Teachers can insert reward logs in own classes" on public.student_reward_logs;
