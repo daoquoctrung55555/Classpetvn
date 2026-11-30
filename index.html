@@ -52,7 +52,7 @@ button,input,select{font:inherit}.app{display:flex;min-height:100vh}.sidebar{wid
 .student-nav{padding:7px;background:#ffffffb8;border:1px solid #fff;border-radius:15px;box-shadow:0 10px 28px #23264a0b}
 .student-nav button{box-shadow:none;background:transparent;color:#697286;transition:.2s}
 .student-nav button:hover{background:#efedff;color:var(--purple);transform:translateY(-2px)}
-.student-map-controls{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 0 12px}.student-map-controls button{border:1px solid #e3e6f0;background:#fff;color:#6757f5;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer}.student-map-controls span{font-size:11px;font-weight:800;color:#6757f5;min-width:38px;text-align:center}.student-map-viewport{height:430px;position:relative;overflow:hidden;border-radius:16px;background:#a7e2f1;border:1px solid #c7e3ee;isolation:isolate}.student-map-world-host{position:absolute;inset:0;overflow:hidden}.student-map-world-host .classpet-map-world{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(.4)!important;transform-origin:center center!important;pointer-events:none}.student-map-world-host .map-pet-marker{pointer-events:auto;z-index:8}.student-map-empty{text-align:center;color:var(--muted);padding:12px;font-size:12px}@media(max-width:600px){.student-map-viewport{height:360px}.student-map-controls{justify-content:center;flex-wrap:wrap}}
+.student-map-controls{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 0 12px}.student-map-controls button{border:1px solid #e3e6f0;background:#fff;color:#6757f5;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer}.student-map-controls span{font-size:11px;font-weight:800;color:#6757f5;min-width:38px;text-align:center}.student-map-viewport{height:430px;position:relative;overflow:hidden;border-radius:16px;background:#a7e2f1;border:1px solid #c7e3ee;isolation:isolate;cursor:grab;touch-action:none;user-select:none}.student-map-viewport.is-dragging{cursor:grabbing}.student-map-world-host{position:absolute;inset:0;overflow:hidden}.student-map-world-host .classpet-map-world{position:absolute!important;left:50%!important;top:50%!important;transform:translate(calc(-50% + 0px),calc(-50% + 0px)) scale(.4)!important;transform-origin:center center!important;pointer-events:none}.student-map-world-host .map-pet-marker{pointer-events:auto;z-index:8}.student-map-empty{text-align:center;color:var(--muted);padding:12px;font-size:12px}@media(max-width:600px){.student-map-viewport{height:360px}.student-map-controls{justify-content:center;flex-wrap:wrap}}
 .student-section{padding:22px;border-radius:20px;background:#fffffff2}
 .student-section h2{font-size:18px;color:#252b43}
 .student-section>p{font-size:12px}
@@ -4836,10 +4836,11 @@ function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTa
   document.getElementById('studentMemberList').innerHTML = pets.length ? pets.map(pet => '<div class="student-member-row">👤 ' + escapeHtml(pet.student) + '<span style="margin-left:auto;color:var(--muted)">' + escapeHtml(pet.pet) + ' · Lv.' + (pet.level || 1) + '</span></div>').join('') : '<div class="student-empty">Chưa có thành viên.</div>';
 }
 function studentScroll(id) { const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:'smooth',block:'start'}); }
-let studentMapZoom=.4;
+let studentMapZoom=.4,studentMapX=0,studentMapY=0,studentMapDragging=null;
 function changeStudentMapZoom(delta){studentMapZoom=Math.max(.22,Math.min(.72,studentMapZoom+delta));setStudentMapTransform();}
-function resetStudentMapView(){studentMapZoom=.4;setStudentMapTransform();}
-function setStudentMapTransform(){const world=document.querySelector('#studentMapWorldHost .classpet-map-world');if(world){world.style.setProperty('transform','translate(-50%,-50%) scale('+studentMapZoom+')','important');}const label=document.getElementById('studentMapZoomText');if(label)label.textContent=Math.round(studentMapZoom*100)+'%';}
+function resetStudentMapView(){studentMapZoom=.4;studentMapX=0;studentMapY=0;setStudentMapTransform();}
+function setStudentMapTransform(){const world=document.querySelector('#studentMapWorldHost .classpet-map-world');if(world){world.style.setProperty('transform','translate(calc(-50% + '+studentMapX+'px),calc(-50% + '+studentMapY+'px)) scale('+studentMapZoom+')','important');}const label=document.getElementById('studentMapZoomText');if(label)label.textContent=Math.round(studentMapZoom*100)+'%';}
+function setupStudentMapControls(){const viewport=document.getElementById('studentMapViewport');if(!viewport||viewport.dataset.panReady)return;viewport.dataset.panReady='1';viewport.addEventListener('wheel',event=>{if(!document.getElementById('studentMapSection'))return;event.preventDefault();changeStudentMapZoom(event.deltaY<0?.04:-.04);},{passive:false});viewport.addEventListener('pointerdown',event=>{if(event.target.closest('.map-pet-marker'))return;studentMapDragging={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,baseX:studentMapX,baseY:studentMapY};viewport.classList.add('is-dragging');try{viewport.setPointerCapture(event.pointerId);}catch(e){};});viewport.addEventListener('pointermove',event=>{if(!studentMapDragging||studentMapDragging.pointerId!==event.pointerId)return;studentMapX=studentMapDragging.baseX+(event.clientX-studentMapDragging.startX);studentMapY=studentMapDragging.baseY+(event.clientY-studentMapDragging.startY);setStudentMapTransform();});const end=event=>{if(!studentMapDragging||studentMapDragging.pointerId!==event.pointerId)return;studentMapDragging=null;viewport.classList.remove('is-dragging');};viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);}
 function renderStudentClassPetMap(){
  const host=document.getElementById('studentMapWorldHost');if(!host)return;
  let world=host.querySelector('.classpet-map-world');
@@ -4859,7 +4860,7 @@ function renderStudentClassPetMap(){
   const left0=parseFloat(marker.style.left),top0=parseFloat(marker.style.top),left1=Math.max(3,Math.min(93,left0+((index%2)?-24:24))),top1=Math.max(4,Math.min(90,top0+((index%3)-1)*22));
   marker.animate([{left:left0+'%',top:top0+'%'},{left:left1+'%',top:top1+'%'},{left:left0+'%',top:top0+'%'}],{duration:36000+(index%5)*2500,iterations:Infinity,easing:'ease-in-out'});
  });
- setStudentMapTransform();
+ setupStudentMapControls();setStudentMapTransform();
 }
 
 async function refreshStudentPortal() {
