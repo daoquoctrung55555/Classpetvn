@@ -38,9 +38,9 @@ with check (exists (
 ));
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('classpet-task-submissions','classpet-task-submissions',false,10485760,
+values ('classpet-task-submissions','classpet-task-submissions',false,52428800,
   array['image/jpeg','image/png','image/webp','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','text/plain'])
-on conflict (id) do update set public=false, file_size_limit=10485760, allowed_mime_types=excluded.allowed_mime_types;
+on conflict (id) do update set public=false, file_size_limit=52428800, allowed_mime_types=excluded.allowed_mime_types;
 
 -- Storage policies must not query tables protected by RLS as anon.
 -- This SECURITY DEFINER validator checks the class/task/pet relationship safely.
