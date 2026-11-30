@@ -499,6 +499,20 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 
 .map-pet-marker{animation:none!important;transition:none!important;will-change:left,top!important;}
 </style>
+
+<style id="classpet-map-clean-expanded">
+/* Cleaner, larger map view */
+.main.classpet-map-mode{padding:0!important;min-height:100vh!important;height:100vh!important;gap:0!important}
+.main.classpet-map-mode>.top{margin:0!important;padding:8px 14px!important;min-height:38px!important}
+.main.classpet-map-mode #classPetMapSection{padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.main.classpet-map-mode .classpet-map-heading{margin:0!important;padding:0 12px 8px!important;min-height:0!important}
+.main.classpet-map-mode .classpet-map-heading>div:first-child{display:none!important}
+.main.classpet-map-mode .classpet-map-viewport{min-height:0!important;height:auto!important;flex:1 1 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.main.classpet-map-mode .classpet-map-footer,.main.classpet-map-mode .classpet-map-empty{display:none!important}
+.main.classpet-map-mode .map-biome-title,.main.classpet-map-mode .map-world-sign{display:none!important}
+.classpet-map-world{width:1900px!important;height:1180px!important}
+@media(max-width:759px){.main.classpet-map-mode>.top{padding:6px 8px!important}.main.classpet-map-mode .classpet-map-heading{padding:0 8px 6px!important}.classpet-map-world{width:1600px!important;height:1000px!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -5344,7 +5358,7 @@ function setClassPetMapTransform(){
  const label=document.getElementById('classPetMapZoomText');if(label)label.textContent=Math.round(classPetMapZoom*100)+'%';
 }
 function changeClassPetMapZoom(delta){classPetMapZoom=Math.max(.38,Math.min(1.5,classPetMapZoom+delta));setClassPetMapTransform();}
-function resetClassPetMapView(){classPetMapZoom=.68;classPetMapX=0;classPetMapY=0;setClassPetMapTransform();}
+function resetClassPetMapView(){classPetMapZoom=window.innerWidth<760?.56:.86;classPetMapX=0;classPetMapY=0;setClassPetMapTransform();}
 function classPetMapClimate(card){
  const emoji=card.dataset.emoji||'🐾',model=card.querySelector('.pet-card-model')?.getAttribute('src')||petModelUrl(emoji);
  const habitat=typeof getPetHabitat==='function'?getPetHabitat(emoji,model):'meadow';
