@@ -479,6 +479,23 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .map-pet-model-wrap.has-3d{background:transparent!important;box-shadow:none!important;}
 .map-pet-emoji{background:transparent!important;filter:drop-shadow(0 5px 4px #285b5038)!important;}
 .map-pet-marker .map-pet-label{background:#ffffffd9!important;box-shadow:0 2px 8px #355c4a18!important;}
+
+/* Animated pet roaming and scenic landmarks across the shared world */
+.map-pet-marker{z-index:7!important;left:var(--pet-map-left,8%);top:var(--pet-map-top,12%);animation:none!important;transition:left 4s ease-in-out,top 4s ease-in-out!important;}
+.map-pet-model-wrap{position:relative!important;z-index:1!important;transform-origin:center!important;}
+.classpet-map-scenery{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;font-size:42px;line-height:1.35;filter:drop-shadow(0 5px 4px #315c4b20)}
+.classpet-map-scenery span{position:absolute;white-space:nowrap;user-select:none}
+.scenery-tree{font-size:58px;letter-spacing:4px;filter:drop-shadow(0 7px 4px #285b3d25)}
+.grove-a{left:5%;top:15%}.grove-b{left:26%;top:10%;font-size:48px}
+.scenery-mountain{font-size:66px;letter-spacing:-10px;opacity:.82;filter:drop-shadow(0 8px 5px #547b9950)}
+.range-a{right:5%;top:4%}.range-b{right:24%;top:13%;font-size:52px}
+.scenery-cactus{right:8%;top:51%;font-size:48px}.scenery-rocks{right:22%;top:68%;font-size:40px;opacity:.8}
+.scenery-flowers{font-size:34px;opacity:.88}.flower-a{left:38%;top:53%}.flower-b{left:48%;bottom:8%}
+.scenery-waterfall{left:57%;top:20%;font-size:36px;opacity:.75}
+.scenery-crystal{left:54%;bottom:12%;font-size:42px}.scenery-shore{left:5%;bottom:8%;font-size:36px}
+.scenery-bushes{left:35%;top:29%;font-size:35px;opacity:.8}
+.map-decor{z-index:3!important}.map-biome-title{z-index:6!important}
+@media(max-width:760px){.classpet-map-scenery{font-size:28px}.scenery-tree{font-size:38px}.scenery-mountain{font-size:42px}.scenery-flowers{font-size:25px}}
 </style>
 </head>
 <body>
@@ -520,7 +537,14 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
       </div>
     </div>
     <div class="classpet-map-viewport" id="classPetMapViewport" aria-label="Bản đồ tương tác. Dùng nút cộng trừ hoặc cuộn chuột để zoom, kéo để di chuyển bản đồ.">
-      <div class="classpet-map-world" id="classPetMapWorld">
+      <div class="classpet-map-world" id="classPetMapWorld"><div class="classpet-map-scenery" aria-hidden="true">
+ <span class="scenery-tree grove-a">🌲 🌳 🌳 🌴 🌳</span><span class="scenery-tree grove-b">🌳 🌲 🌴 🌳</span>
+ <span class="scenery-mountain range-a">🏔️ 🏔️ ⛰️</span><span class="scenery-mountain range-b">⛰️ 🏔️</span>
+ <span class="scenery-cactus">🌵 🌵</span><span class="scenery-rocks">🪨 🪨</span>
+ <span class="scenery-flowers flower-a">🌼 🌷 🌼 🌸</span><span class="scenery-flowers flower-b">🌻 🌼 🌺</span>
+ <span class="scenery-waterfall">💧 🪨 💧</span><span class="scenery-crystal">💎 ✨ 💎</span>
+ <span class="scenery-shore">🐚 🪸 🐚</span><span class="scenery-bushes">🍀 🌿 🍀 🌿</span>
+ </div>
         <div class="map-route map-route-one"></div><div class="map-route map-route-two"></div>
         <div class="map-decor map-decor-one">🌴</div><div class="map-decor map-decor-two">☁️</div><div class="map-decor map-decor-three">🌈</div><div class="map-decor map-decor-four">⛵</div><div class="map-decor map-decor-five">🌻</div>
         <div class="map-biome map-biome-tropical" data-map-zone="tropical"><div class="map-biome-title"><b>🌴 Rừng nhiệt đới</b><small>Nóng ẩm · Mưa nhiều</small></div><div class="map-zone-pets"></div><span class="map-biome-deco">🌿 🍃 🌺</span></div>
@@ -5367,29 +5391,34 @@ function renderClassPetMap(){
  setClassPetMapTransform();
 }
 function classPetMapStartWalk(marker,host,seed){
- if(marker.dataset.walking==='1')return;marker.dataset.walking='1';
- let x=parseFloat(marker.style.left)||4,y=parseFloat(marker.style.top)||5,step=0;
+ if(marker.dataset.walking==='1')return;
+ marker.dataset.walking='1';
+ let x=parseFloat(marker.style.left)||8,y=parseFloat(marker.style.top)||12;
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ marker.style.position='absolute';
+ marker.style.willChange='left,top';
+ marker.style.transition='left 4.8s cubic-bezier(.42,0,.3,1),top 4.8s cubic-bezier(.42,0,.3,1)';
  function walk(){
   if(!marker.isConnected||document.getElementById('classPetMapSection')?.hidden||!document.getElementById('mainContent')?.classList.contains('classpet-map-mode')){marker.dataset.walking='0';return;}
   if(reduced){marker.dataset.walking='0';return;}
-  step++;
-  const maxX=Math.max(8,Math.min(66,100-(marker.offsetWidth/Math.max(host.clientWidth,1))*100-4));
-  const maxY=Math.max(8,Math.min(58,100-(marker.offsetHeight/Math.max(host.clientHeight,1))*100-4));
-  const nx=4+Math.random()*maxX,ny=4+Math.random()*maxY;
+  const maxX=Math.max(10,Math.min(88,100-(marker.offsetWidth/Math.max(host.clientWidth,1))*100-3));
+  const maxY=Math.max(10,Math.min(82,100-(marker.offsetHeight/Math.max(host.clientHeight,1))*100-3));
+  const nx=6+Math.random()*maxX,ny=8+Math.random()*maxY;
   const dx=(nx-x)*host.clientWidth/100;
-  const duration=2400+Math.random()*2600;
+  const duration=3400+Math.random()*3600;
+  marker.style.transitionDuration=duration+'ms';
   const wrap=marker.querySelector('.map-pet-model-wrap');
-  if(wrap)wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';
-  const anim=marker.animate([{left:x+'%',top:y+'%',transform:'translateY(0)'},{left:nx+'%',top:ny+'%',transform:'translateY(-3px)'}],{duration,easing:'ease-in-out',fill:'forwards'});
-  anim.onfinish=()=>{
-   anim.onfinish=null;anim.cancel();
-   x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';marker.style.transform='translateY(0)';
-   const idle=900+Math.random()*2400;
+  if(wrap){wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';wrap.style.transition='transform .35s ease';}
+  marker.style.left=nx+'%';marker.style.top=ny+'%';
+  x=nx;y=ny;
+  window.setTimeout(()=>{
+   if(!marker.isConnected)return;
+   const idle=350+Math.random()*1100;
    window.setTimeout(walk,idle);
-  };
+  },duration);
  }
- window.setTimeout(walk,500+(seed%7)*180);
+ // Begin after map layout has completed, then keep wandering while the map is open.
+ window.setTimeout(walk,650+(seed%9)*240);
 }
 (function setupClassPetMapControls(){
  const viewport=document.getElementById('classPetMapViewport');if(!viewport)return;
