@@ -1,0 +1,128 @@
+-- ClassPet VN: bài nộp nhiệm vụ
+-- Chạy toàn bộ script trong Supabase SQL Editor một lần.
+create table if not exists public.task_submissions (
+  id uuid primary key default gen_random_uuid(),
+  class_id uuid not null references public.classes(id) on delete cascade,
+  task_id uuid not null references public.tasks(id) on delete cascade,
+  student_id uuid not null references public.students(id) on delete cascade,
+  pet_id uuid not null references public.pets(id) on delete cascade,
+  answer_text text not null default '',
+  file_path text,
+  file_name text,
+  file_mime text,
+  status text not null default 'submitted' check (status in ('submitted','reviewed')),
+  submitted_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(task_id, pet_id)
+);
+
+alter table public.task_submissions enable row level security;
+drop policy if exists "Teachers read submissions in own classes" on public.task_submissions;
+create policy "Teachers read submissions in own classes"
+on public.task_submissions for select to authenticated
+using (exists (
+  select 1 from public.classes c
+  where c.id = task_submissions.class_id and c.teacher_id = auth.uid()
+));
+
+drop policy if exists "Teachers update submissions in own classes" on public.task_submissions;
+create policy "Teachers update submissions in own classes"
+on public.task_submissions for update to authenticated
+using (exists (
+  select 1 from public.classes c
+  where c.id = task_submissions.class_id and c.teacher_id = auth.uid()
+))
+with check (exists (
+  select 1 from public.classes c
+  where c.id = task_submissions.class_id and c.teacher_id = auth.uid()
+));
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('classpet-task-submissions','classpet-task-submissions',false,10485760,
+  array['image/jpeg','image/png','image/webp','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
+on conflict (id) do update set public=false, file_size_limit=10485760;
+
+drop policy if exists "ClassPet student upload task files" on storage.objects;
+create policy "ClassPet student upload task files"
+on storage.objects for insert to anon, authenticated
+with check (
+  bucket_id = 'classpet-task-submissions'
+  and array_length(string_to_array(name,'/'),1) >= 4
+  and exists (
+    select 1 from public.tasks t
+    join public.pets p on p.id = (string_to_array(name,'/'))[3]::uuid
+    join public.students st on st.id = p.student_id
+    where t.id = (string_to_array(name,'/'))[2]::uuid
+      and t.class_id = (string_to_array(name,'/'))[1]::uuid
+      and st.class_id = t.class_id
+  )
+);
+
+drop policy if exists "Teachers read own class task files" on storage.objects;
+create policy "Teachers read own class task files"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'classpet-task-submissions'
+  and exists (
+    select 1 from public.classes c
+    where c.id = (string_to_array(name,'/'))[1]::uuid
+      and c.teacher_id = auth.uid()
+  )
+);
+
+create or replace function public.student_submit_task(
+  p_class_code text,
+  p_student_name text,
+  p_pet_name text,
+  p_task_id uuid,
+  p_answer_text text default '',
+  p_file_path text default null,
+  p_file_name text default null,
+  p_file_mime text default null
+) returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare v_login jsonb; v_task public.tasks%rowtype; v_pet_id uuid; v_student_id uuid; v_class_id uuid;
+begin
+  v_login := public.student_login_by_class_code(p_class_code,p_student_name,p_pet_name);
+  if coalesce((v_login->>'success')::boolean,false) is not true then
+    return jsonb_build_object('success',false,'message',coalesce(v_login->>'message','Không xác thực được học sinh.'));
+  end if;
+  v_class_id := (v_login->>'class_id')::uuid;
+  v_student_id := (v_login->>'student_id')::uuid;
+  v_pet_id := (v_login->>'pet_id')::uuid;
+  select * into v_task from public.tasks where id=p_task_id and class_id=v_class_id;
+  if not found then return jsonb_build_object('success',false,'message','Nhiệm vụ không thuộc lớp của em.'); end if;
+  if length(trim(coalesce(p_answer_text,'')))=0 and p_file_path is null then
+    return jsonb_build_object('success',false,'message','Hãy viết câu trả lời hoặc đính kèm tệp trước khi nộp.');
+  end if;
+  if p_file_path is not null and p_file_path not like v_class_id::text||'/'||p_task_id::text||'/'||v_pet_id::text||'/%' then
+    return jsonb_build_object('success',false,'message','Đường dẫn tệp không hợp lệ.');
+  end if;
+  insert into public.task_submissions(class_id,task_id,student_id,pet_id,answer_text,file_path,file_name,file_mime,status,submitted_at,updated_at)
+  values(v_class_id,p_task_id,v_student_id,v_pet_id,coalesce(p_answer_text,''),p_file_path,p_file_name,p_file_mime,'submitted',now(),now())
+  on conflict(task_id,pet_id) do update set answer_text=excluded.answer_text,file_path=excluded.file_path,file_name=excluded.file_name,file_mime=excluded.file_mime,status='submitted',submitted_at=now(),updated_at=now();
+  return jsonb_build_object('success',true,'message','Đã nộp bài thành công.');
+end $$;
+
+create or replace function public.student_get_task_submissions(
+  p_class_code text,p_student_name text,p_pet_name text
+) returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare v_login jsonb; v_pet_id uuid; v_class_id uuid; v_rows jsonb;
+begin
+  v_login := public.student_login_by_class_code(p_class_code,p_student_name,p_pet_name);
+  if coalesce((v_login->>'success')::boolean,false) is not true then
+    return jsonb_build_object('success',false,'message',coalesce(v_login->>'message','Không xác thực được học sinh.'));
+  end if;
+  v_pet_id := (v_login->>'pet_id')::uuid; v_class_id := (v_login->>'class_id')::uuid;
+  select coalesce(jsonb_agg(jsonb_build_object('task_id',task_id,'answer_text',answer_text,'file_path',file_path,'file_name',file_name,'file_mime',file_mime,'status',status,'submitted_at',submitted_at) order by submitted_at desc),'[]'::jsonb)
+  into v_rows from public.task_submissions where pet_id=v_pet_id and class_id=v_class_id;
+  return jsonb_build_object('success',true,'submissions',v_rows);
+end $$;
+
+revoke all on function public.student_submit_task(text,text,text,uuid,text,text,text,text) from public;
+grant execute on function public.student_submit_task(text,text,text,uuid,text,text,text,text) to anon, authenticated;
+revoke all on function public.student_get_task_submissions(text,text,text) from public;
+grant execute on function public.student_get_task_submissions(text,text,text) to anon, authenticated;
