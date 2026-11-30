@@ -52,6 +52,7 @@ button,input,select{font:inherit}.app{display:flex;min-height:100vh}.sidebar{wid
 .student-nav{padding:7px;background:#ffffffb8;border:1px solid #fff;border-radius:15px;box-shadow:0 10px 28px #23264a0b}
 .student-nav button{box-shadow:none;background:transparent;color:#697286;transition:.2s}
 .student-nav button:hover{background:#efedff;color:var(--purple);transform:translateY(-2px)}
+.student-map-controls{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 0 12px}.student-map-controls button{border:1px solid #e3e6f0;background:#fff;color:#6757f5;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer}.student-map-controls span{font-size:11px;font-weight:800;color:#6757f5;min-width:38px;text-align:center}.student-map-viewport{height:430px;position:relative;overflow:hidden;border-radius:16px;background:#a7e2f1;border:1px solid #c7e3ee;isolation:isolate}.student-map-world-host{position:absolute;inset:0;overflow:hidden}.student-map-world-host .classpet-map-world{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(.4)!important;transform-origin:center center!important;pointer-events:none}.student-map-world-host .map-pet-marker{pointer-events:auto;z-index:8}.student-map-empty{text-align:center;color:var(--muted);padding:12px;font-size:12px}@media(max-width:600px){.student-map-viewport{height:360px}.student-map-controls{justify-content:center;flex-wrap:wrap}}
 .student-section{padding:22px;border-radius:20px;background:#fffffff2}
 .student-section h2{font-size:18px;color:#252b43}
 .student-section>p{font-size:12px}
@@ -766,8 +767,9 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
   <div class="student-shell">
     <header class="student-top"><div class="student-brand"><img src="assets/classpet-vn-logo-clean.png?v=20261118f" alt="Logo ClassPet"><span>Học sinh</span></div><div style="display:flex;gap:8px;align-items:center"><button class="student-logout" id="studentRefreshButton" type="button" onclick="refreshStudentPortal()">↻ Làm mới</button><button class="student-logout" type="button" onclick="studentLogout()">Đăng xuất</button></div></header>
     <section class="student-welcome"><h1 id="studentWelcome">Chào mừng đến lớp học! 👋</h1><p id="studentClassLabel"></p></section>
-    <nav class="student-nav"><button type="button" onclick="studentScroll('studentHome')">🏠 Trang chủ</button><button type="button" onclick="studentScroll('studentPets')">🐾 Pet của lớp</button><button type="button" onclick="studentScroll('studentTasks')">🎯 Nhiệm vụ</button><button type="button" onclick="studentScroll('studentRanking')">🏆 Xếp hạng</button><button type="button" onclick="studentScroll('studentProgress')">📊 Tiến độ lớp</button><button type="button" onclick="studentScroll('studentMembers')">👥 Thành viên lớp</button></nav>
+    <nav class="student-nav"><button type="button" onclick="studentScroll('studentHome')">🏠 Trang chủ</button><button type="button" onclick="studentScroll('studentPets')">🐾 Pet của lớp</button><button type="button" onclick="studentScroll('studentMapSection')">🗺️ Thế giới Pet</button><button type="button" onclick="studentScroll('studentTasks')">🎯 Nhiệm vụ</button><button type="button" onclick="studentScroll('studentRanking')">🏆 Xếp hạng</button><button type="button" onclick="studentScroll('studentProgress')">📊 Tiến độ lớp</button><button type="button" onclick="studentScroll('studentMembers')">👥 Thành viên lớp</button></nav>
     <section class="student-section" id="studentHome"><h2>🏠 Trang chủ</h2><p>Tổng quan Pet và thành tích của lớp.</p><div class="student-overview-grid"><div class="student-kpi-grid"><div class="student-kpi"><small>🐾 Tổng Pet</small><strong id="studentPetCount">0</strong></div><div class="student-kpi"><small>⭐ Level cao nhất</small><strong id="studentTopLevel">0</strong></div><div class="student-kpi"><small>💚 Sức khỏe lớp</small><strong id="studentAverageHealth">0%</strong></div></div><div class="student-choice-card"><label for="studentRewardPet">🎁 Pet nhận EXP thưởng</label><select id="studentRewardPet"></select></div></div><div class="student-reward" id="studentRewardCard"><div class="student-reward-wheel" aria-label="Vòng quay phần thưởng EXP"><span class="reward-wheel-center">🎡</span><span class="reward-wheel-label reward-10">+10</span><span class="reward-wheel-label reward-20">+20</span><span class="reward-wheel-label reward-30">+30</span><span class="reward-wheel-label reward-50">+50</span></div><div class="student-reward-info"><h3>🎁 Vòng quay EXP miễn phí</h3><p id="studentRewardStatus">Mỗi học sinh được quay 1 lần mỗi ngày.</p><div class="reward-range"><b>Phần thưởng có thể nhận</b><span>+10 EXP</span><span>+20 EXP</span><span>+30 EXP</span><span>+50 EXP</span></div></div><button type="button" id="studentRewardButton" onclick="spinStudentReward()">QUAY NGAY</button></div><div class="student-pet-grid" id="studentSummary"></div></section>
+    <section class="student-section student-map-section" id="studentMapSection"><h2>🗺️ Thế giới Pet</h2><p>Pet của cả lớp cùng khám phá bản đồ. Chạm vào Pet để xem thông tin.</p><div class="student-map-controls"><button type="button" onclick="changeStudentMapZoom(-0.08)" aria-label="Thu nhỏ">−</button><span id="studentMapZoomText">40%</span><button type="button" onclick="changeStudentMapZoom(0.08)" aria-label="Phóng to">+</button><button type="button" onclick="resetStudentMapView()">⤢ Đặt lại</button></div><div class="student-map-viewport" id="studentMapViewport"><div class="student-map-world-host" id="studentMapWorldHost"></div></div><div class="student-map-empty" id="studentMapEmpty" hidden>Lớp chưa có Pet để hiển thị trên bản đồ.</div></section>
     <section class="student-section" id="studentPets"><h2>🐾 Pet của lớp</h2><p>Chỉ xem thông tin, không thể chỉnh sửa dữ liệu Pet.</p><div class="student-pet-grid" id="studentPetList"></div></section>
     <section class="student-section" id="studentTasks"><h2>🎯 NHIỆM VỤ</h2><p>Giáo viên sẽ xác nhận hoàn thành và trao EXP cho Pet.</p><div id="studentTaskList"></div></section>
     <section class="student-section" id="studentRanking"><h2>🏆 Xếp hạng</h2><p>Thứ hạng Pet theo Level và EXP.</p><div id="studentRankingList"></div></section>
@@ -4797,6 +4799,7 @@ function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTa
           : JSON.parse(localStorage.getItem(taskStorageKey) || '[]'));
     window.studentPortalPets = pets;
     window.studentPortalTasks = tasks;
+    renderStudentClassPetMap(); // student map refresh
   } catch (error) {
     console.error('Không đọc được dữ liệu cổng học sinh:', error);
   }
@@ -4832,7 +4835,33 @@ function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTa
   document.getElementById('studentProgressText').textContent = pets.length + ' Pet trong lớp · Sức khỏe trung bình: ' + average + '%'; document.getElementById('studentProgressBar').style.width = average + '%';
   document.getElementById('studentMemberList').innerHTML = pets.length ? pets.map(pet => '<div class="student-member-row">👤 ' + escapeHtml(pet.student) + '<span style="margin-left:auto;color:var(--muted)">' + escapeHtml(pet.pet) + ' · Lv.' + (pet.level || 1) + '</span></div>').join('') : '<div class="student-empty">Chưa có thành viên.</div>';
 }
-function studentScroll(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function studentScroll(id) { const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:'smooth',block:'start'}); }
+let studentMapZoom=.4;
+function changeStudentMapZoom(delta){studentMapZoom=Math.max(.22,Math.min(.72,studentMapZoom+delta));setStudentMapTransform();}
+function resetStudentMapView(){studentMapZoom=.4;setStudentMapTransform();}
+function setStudentMapTransform(){const world=document.querySelector('#studentMapWorldHost .classpet-map-world');if(world){world.style.setProperty('transform','translate(-50%,-50%) scale('+studentMapZoom+')','important');}const label=document.getElementById('studentMapZoomText');if(label)label.textContent=Math.round(studentMapZoom*100)+'%';}
+function renderStudentClassPetMap(){
+ const host=document.getElementById('studentMapWorldHost');if(!host)return;
+ let world=host.querySelector('.classpet-map-world');
+ if(!world){const source=document.getElementById('classPetMapWorld');if(!source)return;world=source.cloneNode(true);world.id='studentMapWorld';world.querySelectorAll('.map-pet-marker').forEach(node=>node.remove());host.appendChild(world);}
+ world.querySelectorAll('.map-pet-marker').forEach(marker=>{marker.getAnimations().forEach(animation=>animation.cancel());marker.remove();});
+ const pets=Array.isArray(window.studentPortalPets)?window.studentPortalPets:[];
+ const empty=document.getElementById('studentMapEmpty');if(empty)empty.hidden=pets.length>0;
+ pets.forEach((pet,index)=>{
+  const emoji=pet.emoji||'🐱',model=petModelUrl(emoji),zone=(()=>{const habitat=typeof getPetHabitat==='function'?getPetHabitat(emoji,model):'meadow';return habitat==='underwater'?'ocean':habitat==='desert'?'desert':habitat==='fantasy'?'fantasy':habitat==='jungle'||habitat==='sky'?'tropical':['🐺','🐕','🐻‍❄️','🐧'].includes(emoji)?'snow':'meadow';})();
+  const starts={tropical:[16,22],snow:[79,20],desert:[79,57],meadow:[47,45],ocean:[17,76],fantasy:[51,76]},start=starts[zone]||starts.meadow;
+  const marker=document.createElement('button');marker.type='button';marker.className='map-pet-marker';marker.style.left=(start[0]+((index%5)-2)*2)+'%';marker.style.top=(start[1]+((index%4)-1.5)*2)+'%';marker.title=(pet.student||'Học sinh')+' · '+(pet.pet||'Pet');marker.setAttribute('aria-label','Xem Pet '+(pet.pet||'Pet')+' của '+(pet.student||'học sinh'));
+  marker.innerHTML='<span class="map-pet-model-wrap"><model-viewer loading="lazy" reveal="auto" camera-orbit="0deg 75deg 110%" field-of-view="35deg" shadow-intensity="0.45" exposure="1.1" environment-image="neutral" interaction-prompt="none" aria-hidden="true"></model-viewer><span class="map-pet-emoji">'+escapeHtml(emoji)+'</span></span><span class="map-pet-label">'+escapeHtml(pet.pet||'Pet')+'</span><span class="map-pet-level">Lv.'+escapeHtml(String(pet.level||1))+'</span>';
+  const viewer=marker.querySelector('model-viewer'),wrap=marker.querySelector('.map-pet-model-wrap'),fallback=marker.querySelector('.map-pet-emoji');
+  if(model){viewer.addEventListener('load',()=>wrap.classList.add('has-3d'),{once:true});viewer.addEventListener('error',()=>{wrap.classList.remove('has-3d');fallback.hidden=false;},{once:true});viewer.setAttribute('src',model);}
+  marker.addEventListener('click',event=>{event.stopPropagation();openStudentPetModal(pet);});
+  world.appendChild(marker);
+  const left0=parseFloat(marker.style.left),top0=parseFloat(marker.style.top),left1=Math.max(3,Math.min(93,left0+((index%2)?-24:24))),top1=Math.max(4,Math.min(90,top0+((index%3)-1)*22));
+  marker.animate([{left:left0+'%',top:top0+'%'},{left:left1+'%',top:top1+'%'},{left:left0+'%',top:top0+'%'}],{duration:36000+(index%5)*2500,iterations:Infinity,easing:'ease-in-out'});
+ });
+ setStudentMapTransform();
+}
+
 async function refreshStudentPortal() {
   const classItem = window.studentClassItem;
   const account = window.studentAccount;
