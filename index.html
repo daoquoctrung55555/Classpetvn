@@ -2786,7 +2786,7 @@ async function completeTaskForAll(taskId) {
 
     // Các Pet của lớp đang hiển thị
     const pets =
-      [...document.querySelectorAll('.pet')];
+      [...document.querySelectorAll('#pets .pet')].filter(pet => pet.querySelector('h4'));
 
     if (!pets.length) {
       toast('Lớp chưa có học sinh có Pet.');
@@ -3082,16 +3082,9 @@ async function renderTasks() {
         .in('task_id', taskIds);
 
     if (completionError) {
-      console.error(
-        '❌ Lỗi tải trạng thái hoàn thành:',
-        completionError
-      );
-
-      list.innerHTML =
-        '<div class="task-empty">Không tải được trạng thái nhiệm vụ.</div>';
-
-      return;
+      console.error('❌ Lỗi tải trạng thái hoàn thành; vẫn hiển thị nhiệm vụ:', completionError);
     }
+    const safeCompletions = Array.isArray(completions) ? completions : [];
 
     // Bài nộp là dữ liệu phụ: nếu RPC/RLS lỗi thì không chặn tải nhiệm vụ.
     let submissionRows = [];
@@ -3186,16 +3179,14 @@ async function renderTasks() {
                 ? pets.map(pet => {
 
                     const student =
-                      pet.querySelector('h4').textContent;
+                      pet.querySelector('h4')?.textContent || 'Học sinh';
 
                     const petName =
-                      pet.querySelector('.meta span')
-                        .textContent
-                        .split(' · ')[0];
+                      (pet.querySelector('.meta span')?.textContent || 'Pet').split(' · ')[0];
 
                     // Pet này đã hoàn thành task chưa?
                     const done =
-                      (completions || []).some(
+                      safeCompletions.some(
                         completion =>
                           completion.task_id === task.id &&
                           completion.pet_id === pet.dataset.id
@@ -3243,9 +3234,9 @@ async function renderTasks() {
 
   } catch (error) {
     console.error('❌ Lỗi renderTasks:', error);
-
+    const detail = error?.message || error?.details || error?.hint || 'Lỗi không xác định';
     list.innerHTML =
-      '<div class="task-empty">Có lỗi khi tải nhiệm vụ.</div>';
+      '<div class="task-empty">Có lỗi khi tải nhiệm vụ: ' + escapeHtml(detail) + '</div>';
   }
 }
 document.getElementById('taskForm').addEventListener('submit', async event => {
