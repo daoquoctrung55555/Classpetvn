@@ -295,7 +295,20 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
   .modal.settings-modal{width:96vw!important;max-width:96vw!important;min-height:0;padding:18px}
   .modal.settings-modal .settings-grid{grid-template-columns:1fr;gap:14px}
 }
-.student-submit-form{display:grid;gap:9px;margin-top:13px;padding:12px;background:#f7f7ff;border:1px solid #e5e3ff;border-radius:12px}.student-submit-form textarea{width:100%;min-height:90px;resize:vertical;border:1px solid #dfe2ee;border-radius:9px;padding:10px;font:inherit;font-size:13px;background:#fff}.student-submit-form label{font-size:12px;font-weight:800}.student-submit-form input[type=file]{max-width:100%;font-size:12px}.student-submit-form button,.task-submission-view{border:1px solid #d9d5ff;border-radius:8px;background:#f5f3ff;color:#5c4de0;padding:8px 11px;font-weight:800;cursor:pointer;font-size:11px}.task-submission-view{margin-top:5px}.student-task p{white-space:pre-wrap}</style>
+.student-submit-form{display:grid;gap:9px;margin-top:13px;padding:12px;background:#f7f7ff;border:1px solid #e5e3ff;border-radius:12px}.student-submit-form textarea{width:100%;min-height:90px;resize:vertical;border:1px solid #dfe2ee;border-radius:9px;padding:10px;font:inherit;font-size:13px;background:#fff}.student-submit-form label{font-size:12px;font-weight:800}.student-submit-form input[type=file]{max-width:100%;font-size:12px}.student-submit-form button,.task-submission-view{border:1px solid #d9d5ff;border-radius:8px;background:#f5f3ff;color:#5c4de0;padding:8px 11px;font-weight:800;cursor:pointer;font-size:11px}.task-submission-view{margin-top:5px}.student-task p{white-space:pre-wrap}
+/* Auth layout fix: keep the complete logo visible and make long forms scroll inside the card. */
+.auth-bg{box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:clamp(12px,2.5vh,24px) 14px;overflow-x:hidden;overflow-y:auto;align-items:center}
+.auth-card{box-sizing:border-box;flex:0 0 auto;width:min(420px,100%);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,3vh,28px) clamp(18px,5vw,30px);margin:auto;scrollbar-width:thin;scrollbar-color:#bdb5ff transparent}
+.auth-logo{margin-bottom:clamp(10px,2vh,18px)}
+.auth-logo img{width:min(116px,42%);max-height:clamp(72px,15vh,112px);object-fit:contain}
+.auth-card>p{margin-bottom:14px}
+.auth-label{margin-top:11px}
+.auth-submit{margin-top:15px}
+.demo-account{margin-top:12px}
+.auth-switch{padding-bottom:2px}
+@media(max-height:760px){.auth-bg{align-items:flex-start}.auth-card{margin-block:auto;max-height:calc(100dvh - 24px);padding-top:14px;padding-bottom:14px}.auth-logo{margin-bottom:9px}.auth-logo img{width:min(96px,36%);max-height:78px}.classpet-slogan-auth{margin-top:4px!important}.auth-card>p{margin-bottom:8px}.auth-label{margin-top:8px}.auth-input{height:39px}.auth-submit{height:40px;margin-top:11px}.demo-account{margin-top:9px;padding:8px}.auth-switch{margin-top:10px}}
+@media(max-width:420px){.auth-bg{padding:10px}.auth-card{width:100%;border-radius:18px;padding-left:16px;padding-right:16px}.auth-logo img{width:min(100px,38%)}}
+</style>
 
 <style id="classpet-world-map-styles">
 .classpet-map-section{margin:0 0 22px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
