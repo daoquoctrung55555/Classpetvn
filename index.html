@@ -954,7 +954,9 @@ function showDashboard() {
   const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
   main.classList.remove('statistics-only','classpet-map-mode');if(map)map.hidden=true;
   const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
-  if(title)title.textContent='Chào giáo viên! 👋';if(date)date.textContent='Hãy bắt đầu thêm học sinh và pet cho lớp.';
+  if(title&&main.dataset.mapReturnTitle)title.textContent=main.dataset.mapReturnTitle;
+  if(date&&main.dataset.mapReturnDate)date.textContent=main.dataset.mapReturnDate;
+  delete main.dataset.mapReturnTitle;delete main.dataset.mapReturnDate;
 
   document.querySelectorAll('.nav button').forEach(button => button.classList.remove('active'));
   const overviewButton = [...document.querySelectorAll('.nav button')].find(button => button.textContent.includes('Tổng quan'));
@@ -5238,6 +5240,7 @@ let classPetMapZoom=0.68,classPetMapX=0,classPetMapY=0,classPetMapDragging=null;
 const classPetMapZoneNames={tropical:'Rừng nhiệt đới',snow:'Vùng băng tuyết',desert:'Sa mạc',meadow:'Rừng ôn đới & đồng cỏ',ocean:'Đại dương',fantasy:'Đảo thần tiên'};
 function openClassPetMap(){
  const section=document.getElementById('classPetMapSection'),main=document.getElementById('mainContent');if(!section||!main)return;
+ if(!main.classList.contains('classpet-map-mode')){main.dataset.mapReturnTitle=document.getElementById('welcomeTitle')?.textContent||'';main.dataset.mapReturnDate=document.getElementById('dateText')?.textContent||'';}
  main.classList.add('classpet-map-mode');section.hidden=false;
  document.querySelectorAll('.nav button').forEach(button=>button.classList.remove('active'));
  document.getElementById('classPetMapNavButton')?.classList.add('active');
@@ -5309,6 +5312,7 @@ function classPetMapStartWalk(marker,host,seed){
   if(wrap)wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';
   const anim=marker.animate([{left:x+'%',top:y+'%',transform:'translateY(0)'},{left:nx+'%',top:ny+'%',transform:'translateY(-3px)'}],{duration,easing:'ease-in-out',fill:'forwards'});
   anim.onfinish=()=>{
+   anim.onfinish=null;anim.cancel();
    x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';marker.style.transform='translateY(0)';
    const idle=900+Math.random()*2400;
    window.setTimeout(walk,idle);
