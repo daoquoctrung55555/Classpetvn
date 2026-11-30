@@ -470,6 +470,15 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .map-world-sign{left:650px!important;top:28px!important;color:#397080!important;text-shadow:0 2px 8px #ffffffa0!important}
 .map-decor{z-index:2!important;opacity:.8!important}.map-pet-marker{z-index:5!important}
 
+
+/* Seamless map pets: remove rotating display tiles; pets roam directly over terrain */
+.map-pet-marker{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;}
+.map-pet-model-wrap{width:82px!important;height:82px!important;display:block!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;inset:0!important;overflow:visible!important;transform-origin:center center;}
+.map-pet-model-wrap:before,.map-pet-model-wrap:after{display:none!important;content:none!important;}
+.map-pet-model-wrap model-viewer{background:transparent!important;--poster-color:transparent!important;box-shadow:none!important;border:0!important;}
+.map-pet-model-wrap.has-3d{background:transparent!important;box-shadow:none!important;}
+.map-pet-emoji{background:transparent!important;filter:drop-shadow(0 5px 4px #285b5038)!important;}
+.map-pet-marker .map-pet-label{background:#ffffffd9!important;box-shadow:0 2px 8px #355c4a18!important;}
 </style>
 </head>
 <body>
@@ -5344,7 +5353,7 @@ function renderClassPetMap(){
   const petName=(card.querySelector('.meta span')?.textContent||'Pet').split(' · ')[0];
   const level=card.dataset.level||'1',model=card.querySelector('.pet-card-model')?.getAttribute('src')||petModelUrl(emoji);
   const marker=document.createElement('button');marker.type='button';marker.className='map-pet-marker';marker.style.left=Math.min(left,62)+'%';marker.style.top=Math.min(top,62)+'%';marker.title=student+' · '+petName+' · '+classPetMapZoneNames[zone];marker.setAttribute('aria-label','Xem Pet '+petName+' của '+student+' tại '+classPetMapZoneNames[zone]);
-  marker.innerHTML='<span class="map-pet-model-wrap"><model-viewer loading="lazy" reveal="auto" camera-orbit="0deg 75deg 110%" field-of-view="35deg" auto-rotate rotation-per-second="18deg" shadow-intensity="0.45" exposure="1.1" environment-image="neutral" interaction-prompt="none" aria-hidden="true"></model-viewer><span class="map-pet-emoji">'+escapeHtml(emoji)+'</span></span><span class="map-pet-label">'+escapeHtml(petName)+'</span><span class="map-pet-level">Lv.'+escapeHtml(level)+'</span>';
+  marker.innerHTML='<span class="map-pet-model-wrap"><model-viewer loading="lazy" reveal="auto" camera-orbit="0deg 75deg 110%" field-of-view="35deg" shadow-intensity="0.45" exposure="1.1" environment-image="neutral" interaction-prompt="none" aria-hidden="true"></model-viewer><span class="map-pet-emoji">'+escapeHtml(emoji)+'</span></span><span class="map-pet-label">'+escapeHtml(petName)+'</span><span class="map-pet-level">Lv.'+escapeHtml(level)+'</span>';
   const viewer=marker.querySelector('model-viewer'),wrap=marker.querySelector('.map-pet-model-wrap'),fallback=marker.querySelector('.map-pet-emoji');
   if(model){
    viewer.addEventListener('load',()=>wrap.classList.add('has-3d'),{once:true});
