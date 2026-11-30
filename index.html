@@ -524,6 +524,59 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .map-biome-ocean{left:100px!important;bottom:95px!important;width:630px!important;height:410px!important}
 .map-biome-fantasy{left:1030px!important;bottom:55px!important;width:600px!important;height:350px!important}
 </style>
+
+<style id="classpet-slogan-design">
+/* Slogan and typography polish: clear Vietnamese-friendly hierarchy */
+body,.student-portal,.auth-card{
+  font-family:"Nunito","Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.classpet-slogan{
+  display:inline-flex;align-items:center;gap:7px;position:relative;
+  color:#5546d7;font-size:clamp(11px,1.15vw,13px);font-weight:900;
+  letter-spacing:.035em;line-height:1.55;
+}
+.classpet-slogan:before{
+  content:"✦";color:#f0b83d;font-size:15px;flex:0 0 auto;
+}
+.classpet-slogan-teacher{
+  margin-top:9px;padding:7px 12px;border-radius:12px;
+  background:linear-gradient(100deg,#f0edff,#f0fbff);
+  border:1px solid #e3defe;box-shadow:0 3px 10px rgba(103,87,245,.06);
+}
+.classpet-slogan-auth{
+  display:block;margin:15px auto 0;text-align:center;
+  font-size:clamp(14px,2.5vw,17px);letter-spacing:.055em;
+  line-height:1.45;color:#5142c9;
+}
+.classpet-slogan-auth span{
+  color:#249b71;display:inline-block;margin-top:2px;
+}
+.auth-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.auth-logo img{display:block;max-width:min(210px,72%);height:auto;object-fit:contain}
+.auth-card{padding-top:27px}
+.auth-card h2{font-size:clamp(21px,3vw,25px);font-weight:900;letter-spacing:-.025em;line-height:1.25}
+.auth-card> #teacherLoginFields >p,.student-login>p{font-size:13px;line-height:1.6;color:#626b80}
+.student-welcome .classpet-slogan-student{
+  display:inline-flex;margin-top:11px;padding:8px 13px;border-radius:13px;
+  color:#fff;background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.32);
+  box-shadow:0 4px 14px rgba(22,20,70,.08);
+  font-size:clamp(12px,1.6vw,15px);font-weight:900;
+  letter-spacing:.025em;line-height:1.5;
+}
+.student-welcome .classpet-slogan-student:before{color:#ffe58a}
+.student-welcome{padding-bottom:26px}
+.student-welcome h1{font-size:clamp(24px,4vw,34px);font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.student-welcome #studentClassLabel{font-size:14px;line-height:1.55;margin:8px 0 0}
+@media(max-width:600px){
+ .classpet-slogan-teacher{display:block;width:fit-content;max-width:100%;font-size:11px}
+ .auth-card{padding:22px 19px}
+ .classpet-slogan-auth{font-size:13px}
+ .student-welcome .classpet-slogan-student{max-width:100%;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.classpet-slogan{scroll-behavior:auto}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -548,7 +601,7 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 
 <main class="main" id="mainContent">
   <header class="top">
-    <div class="hello"><h1 id="welcomeTitle">Chào giáo viên! 👋</h1><p id="dateText">Hãy bắt đầu thêm học sinh và pet cho lớp học.</p><button class="dashboard-home" type="button" onclick="showDashboard()">🏠 Tổng quan lớp học</button></div>
+    <div class="hello"><h1 id="welcomeTitle">Chào giáo viên! 👋</h1><p id="dateText">Hãy bắt đầu thêm học sinh và pet cho lớp học.</p><div class="classpet-slogan classpet-slogan-teacher">CHĂM PET MỖI NGÀY, BÉ HỌC HĂNG SAY</div><button class="dashboard-home type="button" onclick="showDashboard()">🏠 Tổng quan lớp học</button></div>
     <div class="top-actions"><select class="select" id="classSelect" onchange="switchClass(this.value)" aria-label="Chọn lớp đang quản lý"></select><button class="icon" id="themeToggle" type="button" onclick="toggleTheme()" title="Đổi giao diện">🌙</button><button class="icon" onclick="toast('Bạn có 1 cảnh báo mới')">🔔</button></div>
   </header>
 
@@ -645,7 +698,7 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 <div class="toast" id="toast"></div>
 <div class="auth-bg" id="authScreen">
   <form class="auth-card" id="loginForm">
-    <div class="auth-logo"><img src="assets/classpet-vn-logo-clean.png?v=20261118f" alt="Logo ClassPet"></div>
+    <div class="auth-logo"><img src="assets/classpet-vn-logo-clean.png?v=20261118f" alt="Logo ClassPet"><div class="classpet-slogan classpet-slogan-auth">CHĂM PET MỖI NGÀY,<br><span>BÉ HỌC HĂNG SAY</span></div></div>
     <div class="student-choice"><button type="button" class="active" id="teacherModeButton">👨‍🏫 Giáo viên</button><button type="button" id="studentModeButton">👨‍🎓 Học sinh</button></div>
     <div id="teacherLoginFields">
     <h2 id="authTitle">Đăng nhập giáo viên</h2>
@@ -766,7 +819,7 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 <div class="student-portal" id="studentPortal">
   <div class="student-shell">
     <header class="student-top"><div class="student-brand"><img src="assets/classpet-vn-logo-clean.png?v=20261118f" alt="Logo ClassPet"><span>Học sinh</span></div><div style="display:flex;gap:8px;align-items:center"><button class="student-logout" id="studentRefreshButton" type="button" onclick="refreshStudentPortal()">↻ Làm mới</button><button class="student-logout" type="button" onclick="studentLogout()">Đăng xuất</button></div></header>
-    <section class="student-welcome"><h1 id="studentWelcome">Chào mừng đến lớp học! 👋</h1><p id="studentClassLabel"></p></section>
+    <section class="student-welcome"><h1 id="studentWelcome">Chào mừng đến lớp học! 👋</h1><p id="studentClassLabel"></p><div class="classpet-slogan classpet-slogan-student">CHĂM PET MỖI NGÀY, BÉ HỌC HĂNG SAY</div></section>
     <nav class="student-nav"><button type="button" onclick="studentScroll('studentHome')">🏠 Trang chủ</button><button type="button" onclick="studentScroll('studentPets')">🐾 Pet của lớp</button><button type="button" onclick="studentScroll('studentMapSection')">🗺️ Thế giới Pet</button><button type="button" onclick="studentScroll('studentTasks')">🎯 Nhiệm vụ</button><button type="button" onclick="studentScroll('studentRanking')">🏆 Xếp hạng</button><button type="button" onclick="studentScroll('studentProgress')">📊 Tiến độ lớp</button><button type="button" onclick="studentScroll('studentMembers')">👥 Thành viên lớp</button></nav>
     <section class="student-section" id="studentHome"><h2>🏠 Trang chủ</h2><p>Tổng quan Pet và thành tích của lớp.</p><div class="student-overview-grid"><div class="student-kpi-grid"><div class="student-kpi"><small>🐾 Tổng Pet</small><strong id="studentPetCount">0</strong></div><div class="student-kpi"><small>⭐ Level cao nhất</small><strong id="studentTopLevel">0</strong></div><div class="student-kpi"><small>💚 Sức khỏe lớp</small><strong id="studentAverageHealth">0%</strong></div></div><div class="student-choice-card"><label for="studentRewardPet">🎁 Pet nhận EXP thưởng</label><select id="studentRewardPet"></select></div></div><div class="student-reward" id="studentRewardCard"><div class="student-reward-wheel" aria-label="Vòng quay phần thưởng EXP"><span class="reward-wheel-center">🎡</span><span class="reward-wheel-label reward-10">+10</span><span class="reward-wheel-label reward-20">+20</span><span class="reward-wheel-label reward-30">+30</span><span class="reward-wheel-label reward-50">+50</span></div><div class="student-reward-info"><h3>🎁 Vòng quay EXP miễn phí</h3><p id="studentRewardStatus">Mỗi học sinh được quay 1 lần mỗi ngày.</p><div class="reward-range"><b>Phần thưởng có thể nhận</b><span>+10 EXP</span><span>+20 EXP</span><span>+30 EXP</span><span>+50 EXP</span></div></div><button type="button" id="studentRewardButton" onclick="spinStudentReward()">QUAY NGAY</button></div><div class="student-pet-grid" id="studentSummary"></div></section>
     <section class="student-section student-map-section" id="studentMapSection"><h2>🗺️ Thế giới Pet</h2><p>Pet của cả lớp cùng khám phá bản đồ. Chạm vào Pet để xem thông tin.</p><div class="student-map-controls"><button type="button" onclick="changeStudentMapZoom(-0.08)" aria-label="Thu nhỏ">−</button><span id="studentMapZoomText">40%</span><button type="button" onclick="changeStudentMapZoom(0.08)" aria-label="Phóng to">+</button><button type="button" onclick="resetStudentMapView()">⤢ Đặt lại</button></div><div class="student-map-viewport" id="studentMapViewport"><div class="student-map-world-host" id="studentMapWorldHost"></div></div><div class="student-map-empty" id="studentMapEmpty" hidden>Lớp chưa có Pet để hiển thị trên bản đồ.</div></section>
