@@ -700,7 +700,7 @@ body,.student-portal,.auth-card{
 
   <div class="layout">
     <section class="card" id="studentsPetsSection">
-      <div class="head"><div><h3 id="petsTitle">👥 Học sinh & Pet của lớp</h3><p>Mỗi học sinh tương ứng với một pet trong lớp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pet-action" id="teacherRefreshButton" type="button" onclick="refreshTeacherClass()">↻ Làm mới</button><button class="primary" onclick="openAddModal()">＋ Thêm học sinh & pet</button><button class="pet-action" type="button" onclick="feedAll()">🍖 Cho tất cả ăn</button><button class="primary" onclick="deleteAllPets()">🗑️ Xoá tất cả</button></div></div>
+      <div class="head"><div><h3 id="petsTitle">👥 Học sinh & Pet của lớp</h3><p>Mỗi học sinh tương ứng với một pet trong lớp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pet-action" id="teacherRefreshButton" type="button" onclick="refreshTeacherClass()">↻ Làm mới</button><button class="pet-action" type="button" onclick="exportStudentPetList()">📥 Xuất danh sách</button><button class="primary" onclick="openAddModal()">＋ Thêm học sinh & pet</button><button class="pet-action" type="button" onclick="feedAll()">🍖 Cho tất cả ăn</button><button class="primary" onclick="deleteAllPets()">🗑️ Xoá tất cả</button></div></div>
       <div class="tools"><div class="search"><span>⌕</span><input id="q" placeholder="Tìm học sinh hoặc pet..." oninput="searchPets()"></div><select class="filter" id="statusFilter" onchange="filterStatus()" aria-label="Lọc trạng thái Pet"><option value="all">Tất cả trạng thái</option><option value="ok">Đang khỏe</option><option value="hungry">Cần chăm sóc</option><option value="danger">Nguy hiểm / đã qua đời</option></select></div>
       <div class="pet-grid" id="pets"></div>
     </section>
@@ -2419,6 +2419,65 @@ deleteStudentButton.addEventListener('click', event => {
   pet.appendChild(actionGroup);
   pet.addEventListener('click', event => { if (!event.target.closest('button')) openPetModal(pet); });
 }
+function exportStudentPetList() {
+  if (!currentClass || !currentClass.id) {
+    toast('Vui lòng chọn lớp trước khi xuất danh sách.');
+    return;
+  }
+
+  const rows = [...document.querySelectorAll('#pets .pet, #pets .student-no-pet')]
+    .map(card => {
+      const studentName = String(card.querySelector('h4')?.textContent || '').trim();
+      const isNoPet = card.classList.contains('student-no-pet');
+      const petText = isNoPet
+        ? 'Chưa có Pet'
+        : String(card.querySelector('.meta span')?.textContent || '').trim();
+      const petName = isNoPet
+        ? petText
+        : (petText.split(' · Lv.')[0].trim() || 'Chưa có Pet');
+      return { studentName, petName };
+    })
+    .filter(row => row.studentName)
+    .sort((a, b) => a.studentName.localeCompare(b.studentName, 'vi', {
+      numeric: true,
+      sensitivity: 'base'
+    }));
+
+  if (!rows.length) {
+    toast('Lớp hiện chưa có học sinh để xuất.');
+    return;
+  }
+
+  const schoolName = String(currentAccount?.schoolName || '').trim() || 'Chưa cập nhật';
+  const teacherName = String(currentAccount?.name || '').trim() || 'Chưa cập nhật';
+  const className = String(currentClass.name || '').trim() || 'Chưa cập nhật';
+  const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+
+  const csvRows = [
+    [csvCell('Tên trường: ' + schoolName), csvCell('')],
+    [csvCell('Tên giáo viên: ' + teacherName), csvCell('')],
+    [csvCell('Tên lớp: ' + className), csvCell('')],
+    [csvCell('Học sinh'), csvCell('Pet')],
+    ...rows.map((row, index) => [
+      csvCell((index + 1) + '. ' + row.studentName),
+      csvCell((index + 1) + '. ' + row.petName)
+    ])
+  ];
+
+  const csv = '\uFEFF' + csvRows.map(row => row.join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const safeClassName = className.replace(/[\\/:*?"<>|]/g, '-');
+  link.href = url;
+  link.download = 'ClassPet-danh-sach-hoc-sinh-Pet-' + safeClassName + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Đã xuất danh sách ' + rows.length + ' học sinh và Pet.');
+}
+
 async function loadStudents() {
   const petsContainer = document.getElementById('pets');
 
