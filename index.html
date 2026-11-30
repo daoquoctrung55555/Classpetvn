@@ -346,6 +346,76 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 @media(prefers-reduced-motion:reduce){.map-pet-marker{animation:none!important}}
 </style>
 
+<style id="classpet-map-premium-overrides">
+/* Dedicated world screen */
+.main.classpet-map-mode{max-width:none;width:100%;min-height:100vh;padding:14px 18px 18px;display:flex;flex-direction:column;overflow:hidden}
+.main.classpet-map-mode>.top{flex:0 0 auto;margin:0 0 12px;min-height:42px}
+.main.classpet-map-mode>.top .hello{display:none}
+.main.classpet-map-mode>.top .top-actions{margin-left:auto}
+.main.classpet-map-mode>:not(.top):not(#classPetMapSection){display:none!important}
+.main.classpet-map-mode #classPetMapSection{display:flex!important;flex:1;min-height:0;flex-direction:column;margin:0;padding:16px 18px 12px;border:1px solid #dce8f3;border-radius:20px;background:linear-gradient(160deg,#fff 0%,#f6faff 48%,#f0f8ff 100%);box-shadow:0 12px 36px #294b6b12;overflow:hidden}
+.main.classpet-map-mode .classpet-map-heading{flex:0 0 auto;margin:0 0 12px;align-items:center}
+.main.classpet-map-mode .classpet-map-heading h2{font-size:22px;letter-spacing:-.5px;color:#1c3350}
+.main.classpet-map-mode .classpet-map-heading p{color:#73849a}
+.main.classpet-map-mode .classpet-map-kicker{color:#6b66e9;letter-spacing:2.4px}
+.main.classpet-map-mode .classpet-map-viewport{flex:1;min-height:430px;height:auto;border:1px solid #c7e3ee;border-radius:17px;background:#a7e2f1;box-shadow:inset 0 0 0 5px #ffffff70,inset 0 8px 28px #226c9b18;cursor:grab}
+.main.classpet-map-mode .classpet-map-footer{flex:0 0 auto;padding:0 2px;margin-top:10px;color:#72849a}
+.main.classpet-map-mode .classpet-map-empty{flex:0 0 auto}
+.classpet-map-world{width:1600px!important;height:1000px!important;border-radius:0!important;background:
+ radial-gradient(ellipse at 50% 48%,#b9f0f1 0%,#9de4ee 34%,#82d5e9 67%,#66c5e1 100%)!important;
+ box-shadow:inset 0 0 0 16px #ffffff36,inset 0 0 0 42px #ffffff18!important;
+}
+.classpet-map-world:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:
+ radial-gradient(circle at 14% 18%,#ffffff55 0 2px,transparent 3px),
+ radial-gradient(circle at 84% 26%,#ffffff50 0 2px,transparent 3px),
+ radial-gradient(circle at 44% 82%,#ffffff4a 0 2px,transparent 3px),
+ radial-gradient(circle at 72% 73%,#ffffff50 0 2px,transparent 3px);
+ background-size:170px 140px,230px 190px,210px 180px,260px 210px;opacity:.65}
+.map-biome{border:0!important;box-shadow:0 22px 32px #245b6d25,0 7px 0 #ffffff88,inset 0 0 0 3px #ffffff9c,inset 0 -15px 28px #174a3b20!important;overflow:visible!important}
+.map-biome:after{content:"";position:absolute;inset:10px;border:1px solid #ffffff55;border-radius:inherit;pointer-events:none}
+.map-biome-tropical{left:55px!important;top:80px!important;width:470px!important;height:300px!important;border-radius:42% 58% 53% 47% / 45% 43% 57% 55%!important;background:
+ radial-gradient(ellipse at 22% 28%,#c1f2a2 0 8%,transparent 9%),
+ radial-gradient(ellipse at 75% 68%,#36b98a 0 14%,transparent 15%),
+ radial-gradient(ellipse at 58% 30%,#8de3a6 0 21%,transparent 22%),
+ linear-gradient(145deg,#92e3a6,#48c78e 52%,#239c7d)!important}
+.map-biome-snow{right:65px!important;top:65px!important;width:480px!important;height:310px!important;border-radius:57% 43% 47% 53% / 43% 55% 45% 57%!important;background:
+ radial-gradient(ellipse at 25% 65%,#ffffff 0 13%,transparent 14%),
+ radial-gradient(ellipse at 65% 25%,#f8ffff 0 18%,transparent 19%),
+ linear-gradient(145deg,#f8ffff,#d9f4ff 54%,#9ed9f0)!important}
+.map-biome-desert{right:50px!important;top:420px!important;width:500px!important;height:300px!important;border-radius:45% 55% 58% 42% / 54% 42% 58% 46%!important;background:
+ radial-gradient(ellipse at 24% 68%,#f8d98a 0 14%,transparent 15%),
+ radial-gradient(ellipse at 70% 26%,#ffeab1 0 20%,transparent 21%),
+ linear-gradient(145deg,#ffe9ac,#f8c96f 54%,#e9a75a)!important}
+.map-biome-meadow{left:560px!important;top:330px!important;width:490px!important;height:300px!important;border-radius:48% 52% 42% 58% / 53% 42% 58% 47%!important;background:
+ radial-gradient(ellipse at 28% 30%,#d8f7a7 0 13%,transparent 14%),
+ radial-gradient(ellipse at 75% 67%,#8cdb93 0 18%,transparent 19%),
+ linear-gradient(145deg,#c8f2a9,#8edc8c 56%,#5bc48e)!important}
+.map-biome-ocean{left:55px!important;bottom:55px!important;width:475px!important;height:300px!important;border-radius:48% 52% 58% 42% / 45% 54% 46% 55%!important;background:
+ radial-gradient(ellipse at 25% 30%,#a1e9ff 0 15%,transparent 16%),
+ radial-gradient(ellipse at 70% 70%,#47bde9 0 20%,transparent 21%),
+ linear-gradient(145deg,#8be5f8,#38b6e5 58%,#2584d2)!important}
+.map-biome-fantasy{left:610px!important;bottom:30px!important;width:450px!important;height:260px!important;border-radius:54% 46% 44% 56% / 48% 54% 46% 52%!important;background:
+ radial-gradient(ellipse at 28% 28%,#f4e1ff 0 16%,transparent 17%),
+ radial-gradient(ellipse at 70% 70%,#c4a5ff 0 19%,transparent 20%),
+ linear-gradient(145deg,#e8d1ff,#c5a1f6 58%,#9589ed)!important}
+.map-biome-title{top:18px!important;left:22px!important;z-index:8!important}
+.map-biome-title b{font-size:19px!important;font-weight:950!important;letter-spacing:-.35px!important}
+.map-biome-title small{font-size:11px!important;opacity:.94}
+.map-biome-deco{font-size:30px!important;right:22px!important;bottom:17px!important;filter:drop-shadow(0 3px 2px #21566a22)}
+.map-route{border:0!important;border-top:12px solid #f5e9c5!important;border-bottom:3px solid #d5c79d!important;border-radius:50%!important;opacity:.8}
+.map-route-one{left:180px!important;top:290px!important;width:1100px!important;height:500px!important;transform:rotate(13deg)!important}
+.map-route-two{left:320px!important;top:450px!important;width:1000px!important;height:370px!important;transform:rotate(-19deg)!important;border-top-color:#eaf6ff!important;border-bottom-color:#9ed7e9!important}
+.map-decor{font-size:48px!important;filter:drop-shadow(0 7px 4px #23637c35)!important}
+.map-decor-one{left:500px!important;top:130px!important}.map-decor-two{left:1050px!important;top:330px!important}.map-decor-three{left:1130px!important;top:520px!important}.map-decor-four{left:520px!important;top:720px!important}.map-decor-five{left:1150px!important;top:760px!important}
+.map-world-sign{left:690px!important;top:18px!important;font-size:14px!important;letter-spacing:3.5px!important;color:#fff!important;text-shadow:0 2px 8px #286b8b88!important}
+.map-pet-marker{width:90px!important;min-height:108px!important;animation:none!important;filter:drop-shadow(0 4px 5px #1b526c30)!important;transition:filter .25s!important}
+.map-pet-marker:hover{filter:drop-shadow(0 9px 9px #1b526c55)!important}
+.map-pet-model-wrap{width:70px!important;height:70px!important;border-radius:24px!important;background:linear-gradient(145deg,#ffffff70,#ffffff20)!important;box-shadow:0 5px 12px #1d648022,inset 0 0 0 1px #ffffff75!important}
+.map-pet-label{padding:5px 9px!important;border-radius:10px!important;background:#fffffff2!important;font-size:10px!important;box-shadow:0 4px 11px #1d4b5b20!important}
+.map-pet-level{font-size:10px!important;color:#fff!important;text-shadow:0 2px 5px #19435d!important}
+@media(max-width:760px){.main.classpet-map-mode{padding:9px}.main.classpet-map-mode #classPetMapSection{padding:10px}.main.classpet-map-mode .classpet-map-viewport{min-height:420px}.main.classpet-map-mode .classpet-map-heading h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.map-pet-marker{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -355,7 +425,7 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
   <div class="nav">
     <button class="active" onclick="toast('Đang ở Tổng quan')"><span class="ico">⌂</span><span class="nav-label">Tổng quan</span></button>
     <button onclick="document.getElementById('studentsPetsSection').scrollIntoView({ behavior: 'smooth', block: 'start' })"><span class="ico">👥</span><span class="nav-label">Học sinh & Pet</span></button>
-    <button onclick="openClassPetMap()"><span class="ico">🗺️</span><span class="nav-label">Bản đồ Pet 3D</span></button>
+    <button id="classPetMapNavButton" onclick="openClassPetMap()"><span class="ico">🗺️</span><span class="nav-label">Thế giới Pet</span></button>
     <button onclick="document.getElementById('tasksSection').scrollIntoView({ behavior: 'smooth', block: 'start' })"><span class="ico">🎯</span><span class="nav-label">Nhiệm vụ</span></button>
   </div>
   <div class="section">Phân tích</div>
@@ -881,7 +951,11 @@ function showStatistics() {
 }
 
 function showDashboard() {
-  document.getElementById('mainContent').classList.remove('statistics-only');
+  const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
+  main.classList.remove('statistics-only','classpet-map-mode');if(map)map.hidden=true;
+  const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
+  if(title)title.textContent='Chào giáo viên! 👋';if(date)date.textContent='Hãy bắt đầu thêm học sinh và pet cho lớp.';
+
   document.querySelectorAll('.nav button').forEach(button => button.classList.remove('active'));
   const overviewButton = [...document.querySelectorAll('.nav button')].find(button => button.textContent.includes('Tổng quan'));
   if (overviewButton) overviewButton.classList.add('active');
@@ -5163,8 +5237,13 @@ try {
 let classPetMapZoom=0.68,classPetMapX=0,classPetMapY=0,classPetMapDragging=null;
 const classPetMapZoneNames={tropical:'Rừng nhiệt đới',snow:'Vùng băng tuyết',desert:'Sa mạc',meadow:'Rừng ôn đới & đồng cỏ',ocean:'Đại dương',fantasy:'Đảo thần tiên'};
 function openClassPetMap(){
- const section=document.getElementById('classPetMapSection');if(!section)return;
- section.hidden=false;renderClassPetMap();section.scrollIntoView({behavior:'smooth',block:'start'});
+ const section=document.getElementById('classPetMapSection'),main=document.getElementById('mainContent');if(!section||!main)return;
+ main.classList.add('classpet-map-mode');section.hidden=false;
+ document.querySelectorAll('.nav button').forEach(button=>button.classList.remove('active'));
+ document.getElementById('classPetMapNavButton')?.classList.add('active');
+ const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
+ if(title)title.textContent='Thế giới Pet 🌍';if(date)date.textContent='Khám phá bản đồ khí hậu và những người bạn Pet của lớp.';
+ renderClassPetMap();resetClassPetMapView();
 }
 function setClassPetMapTransform(){
  const world=document.getElementById('classPetMapWorld');if(!world)return;
@@ -5195,12 +5274,12 @@ function renderClassPetMap(){
   const zone=classPetMapClimate(card),host=world.querySelector('[data-map-zone="'+zone+'"] .map-zone-pets');if(!host)return;
   const zoneIndex=perZone[zone]||0;perZone[zone]=zoneIndex+1;
   const col=zoneIndex%3,row=Math.floor(zoneIndex/3);
-  const left=8+col*31+(row%2)*6,top=8+row*42;
+  const left=5+col*28+(row%2)*5,top=6+row*34;
   const emoji=card.dataset.emoji||'🐾',student=card.querySelector('h4')?.textContent||'Học sinh';
   const petName=(card.querySelector('.meta span')?.textContent||'Pet').split(' · ')[0];
   const level=card.dataset.level||'1',model=card.querySelector('.pet-card-model')?.getAttribute('src')||petModelUrl(emoji);
-  const marker=document.createElement('button');marker.type='button';marker.className='map-pet-marker';marker.style.left=Math.min(left,72)+'%';marker.style.top=Math.min(top,70)+'%';marker.title=student+' · '+petName+' · '+classPetMapZoneNames[zone];marker.setAttribute('aria-label','Xem Pet '+petName+' của '+student+' tại '+classPetMapZoneNames[zone]);
-  marker.innerHTML='<span class="map-pet-model-wrap"><model-viewer loading="lazy" reveal="auto" camera-orbit="0deg 75deg 110%" field-of-view="35deg" auto-rotate rotation-per-second="22deg" shadow-intensity="0.3" exposure="1.15" environment-image="neutral" interaction-prompt="none" aria-hidden="true"></model-viewer><span class="map-pet-emoji">'+escapeHtml(emoji)+'</span></span><span class="map-pet-label">'+escapeHtml(petName)+'</span><span class="map-pet-level">Lv.'+escapeHtml(level)+'</span>';
+  const marker=document.createElement('button');marker.type='button';marker.className='map-pet-marker';marker.style.left=Math.min(left,62)+'%';marker.style.top=Math.min(top,62)+'%';marker.title=student+' · '+petName+' · '+classPetMapZoneNames[zone];marker.setAttribute('aria-label','Xem Pet '+petName+' của '+student+' tại '+classPetMapZoneNames[zone]);
+  marker.innerHTML='<span class="map-pet-model-wrap"><model-viewer loading="lazy" reveal="auto" camera-orbit="0deg 75deg 110%" field-of-view="35deg" auto-rotate rotation-per-second="18deg" shadow-intensity="0.45" exposure="1.1" environment-image="neutral" interaction-prompt="none" aria-hidden="true"></model-viewer><span class="map-pet-emoji">'+escapeHtml(emoji)+'</span></span><span class="map-pet-label">'+escapeHtml(petName)+'</span><span class="map-pet-level">Lv.'+escapeHtml(level)+'</span>';
   const viewer=marker.querySelector('model-viewer'),wrap=marker.querySelector('.map-pet-model-wrap'),fallback=marker.querySelector('.map-pet-emoji');
   if(model){
    viewer.addEventListener('load',()=>wrap.classList.add('has-3d'),{once:true});
@@ -5209,8 +5288,33 @@ function renderClassPetMap(){
   }
   marker.addEventListener('click',event=>{event.stopPropagation();const id=card.dataset.id;const source=[...document.querySelectorAll('#pets .pet')].find(p=>p.dataset.id===id);if(source&&typeof openPetModal==='function')openPetModal(source);});
   host.appendChild(marker);
+  classPetMapStartWalk(marker,host,index);
  });
  setClassPetMapTransform();
+}
+function classPetMapStartWalk(marker,host,seed){
+ if(marker.dataset.walking==='1')return;marker.dataset.walking='1';
+ let x=parseFloat(marker.style.left)||4,y=parseFloat(marker.style.top)||5,step=0;
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function walk(){
+  if(!marker.isConnected||document.getElementById('classPetMapSection')?.hidden||!document.getElementById('mainContent')?.classList.contains('classpet-map-mode')){marker.dataset.walking='0';return;}
+  if(reduced){marker.dataset.walking='0';return;}
+  step++;
+  const maxX=Math.max(8,Math.min(66,100-(marker.offsetWidth/Math.max(host.clientWidth,1))*100-4));
+  const maxY=Math.max(8,Math.min(58,100-(marker.offsetHeight/Math.max(host.clientHeight,1))*100-4));
+  const nx=4+Math.random()*maxX,ny=4+Math.random()*maxY;
+  const dx=(nx-x)*host.clientWidth/100;
+  const duration=2400+Math.random()*2600;
+  const wrap=marker.querySelector('.map-pet-model-wrap');
+  if(wrap)wrap.style.transform=dx>=0?'scaleX(1)':'scaleX(-1)';
+  const anim=marker.animate([{left:x+'%',top:y+'%',transform:'translateY(0)'},{left:nx+'%',top:ny+'%',transform:'translateY(-3px)'}],{duration,easing:'ease-in-out',fill:'forwards'});
+  anim.onfinish=()=>{
+   x=nx;y=ny;marker.style.left=x+'%';marker.style.top=y+'%';marker.style.transform='translateY(0)';
+   const idle=900+Math.random()*2400;
+   window.setTimeout(walk,idle);
+  };
+ }
+ window.setTimeout(walk,500+(seed%7)*180);
 }
 (function setupClassPetMapControls(){
  const viewport=document.getElementById('classPetMapViewport');if(!viewport)return;
