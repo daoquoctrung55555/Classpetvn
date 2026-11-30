@@ -1404,8 +1404,10 @@ function deleteCurrentClass() {
       }
 
       closeClassModal();
-      closeSettings();
       await applyAccount(currentAccount);
+      // Đóng hẳn cửa sổ cài đặt và trở về màn hình bảng điều khiển sau khi tải lại lớp.
+      closeSettings();
+      showDashboard();
       toast('Đã xóa lớp ' + deletedClassName + ' trên hệ thống.');
     } catch (error) {
       console.error('Lỗi không xác định khi xóa lớp:', error);
@@ -5938,18 +5940,18 @@ function startClassPetRace(){
  document.querySelector('.classpet-race-leaderboard')?.classList.add('is-hidden');
  const winnerIndex=Math.floor(Math.random()*runners.length),winner=runners[winnerIndex];
  // Không đặt thời hạn: từng Pet tự cán đích, trò chơi chỉ kết thúc khi tất cả đã về đích.
- const order=classPetRaceParticipants.map((item,index)=>({item,index,duration:8500+Math.random()*22000})).sort((a,b)=>a.duration-b.duration);
+ const order=classPetRaceParticipants.map((item,index)=>({item,index,duration:2400+Math.random()*2200})).sort((a,b)=>a.duration-b.duration);
  order.forEach((entry,rank)=>{entry.rank=rank;});
  const finishTimes=new Array(runners.length);order.forEach(entry=>finishTimes[entry.index]=entry.duration);
- finishTimes[winnerIndex]=Math.min(finishTimes[winnerIndex],7800+Math.random()*1800);
+ finishTimes[winnerIndex]=Math.min(finishTimes[winnerIndex],1800+Math.random()*600);
  const finished=[],durations=finishTimes.slice(),raceAnimations=new Array(runners.length);let finishedCount=0,firstFinishBoosted=false;
  function boostRemainingPets(){
   if(firstFinishBoosted)return;firstFinishBoosted=true;
   raceAnimations.forEach((animation,index)=>{
    if(!animation||finished.includes(index))return;
    const current=Math.max(0,Number(animation.currentTime)||0);
-   // Kể từ Pet đầu tiên cán đích, mỗi Pet còn lại sẽ hoàn thành trong tối đa 9,5 giây.
-   animation.updateTiming({duration:current+9500});
+   // Kể từ Pet đầu tiên cán đích, Pet còn lại sẽ hoàn thành trong tối đa 1,8 giây.
+   animation.updateTiming({duration:current+1800});
   });
  }
  function updateLiveRanking(){
