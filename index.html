@@ -1199,9 +1199,9 @@ function showDashboard() {
   const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
   main.classList.remove('statistics-only','classpet-map-mode','race-mode');if(map)map.hidden=true;const race=document.getElementById('classPetRaceSection');if(race)race.hidden=true;
   const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
-  if(title&&main.dataset.mapReturnTitle)title.textContent=main.dataset.mapReturnTitle;
-  if(date&&main.dataset.mapReturnDate)date.textContent=main.dataset.mapReturnDate;
-  delete main.dataset.mapReturnTitle;delete main.dataset.mapReturnDate;
+  if(title&&(main.dataset.mapReturnTitle||main.dataset.raceReturnTitle))title.textContent=main.dataset.mapReturnTitle||main.dataset.raceReturnTitle;
+  if(date&&(main.dataset.mapReturnDate||main.dataset.raceReturnDate))date.textContent=main.dataset.mapReturnDate||main.dataset.raceReturnDate;
+  delete main.dataset.mapReturnTitle;delete main.dataset.mapReturnDate;delete main.dataset.raceReturnTitle;delete main.dataset.raceReturnDate;
 
   document.querySelectorAll('.nav button').forEach(button => button.classList.remove('active'));
   const overviewButton = [...document.querySelectorAll('.nav button')].find(button => button.textContent.includes('Tổng quan'));
@@ -5887,7 +5887,7 @@ function classPetMapNavigateTo(targetId,button,mode){
 function openClassPetMap(){
  const section=document.getElementById('classPetMapSection'),main=document.getElementById('mainContent');if(!section||!main)return;
  if(!main.classList.contains('classpet-map-mode')){main.dataset.mapReturnTitle=document.getElementById('welcomeTitle')?.textContent||'';main.dataset.mapReturnDate=document.getElementById('dateText')?.textContent||'';}
- main.classList.add('classpet-map-mode');section.hidden=false;
+ main.classList.remove('race-mode');main.classList.add('classpet-map-mode');section.hidden=false;const raceSection=document.getElementById('classPetRaceSection');if(raceSection)raceSection.hidden=true;
  document.querySelectorAll('.nav button').forEach(button=>button.classList.remove('active'));
  document.getElementById('classPetMapNavButton')?.classList.add('active');
  const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
