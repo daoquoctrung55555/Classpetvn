@@ -410,3 +410,17 @@ notify pgrst,'reload schema';
 drop function if exists public.student_delete_task_submission(text,text,text,uuid);
 drop policy if exists "ClassPet student delete own submitted task files" on storage.objects;
 notify pgrst,'reload schema';
+
+
+-- Keep legacy RPC safe: it now appends rather than replacing/deleting existing work.
+create or replace function public.student_submit_task(
+ p_class_code text,p_student_name text,p_pet_name text,p_task_id uuid,p_answer_text text default '',p_file_path text default null,p_file_name text default null,p_file_mime text default null
+) returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_files jsonb:='[]'::jsonb;
+begin
+ if p_file_path is not null then v_files:=jsonb_build_array(jsonb_build_object('file_path',p_file_path,'file_name',coalesce(p_file_name,'Tệp đính kèm'),'file_mime',p_file_mime));end if;
+ return public.student_append_task_submission(p_class_code,p_student_name,p_pet_name,p_task_id,coalesce(p_answer_text,''),v_files);
+end $$;
+revoke all on function public.student_submit_task(text,text,text,uuid,text,text,text,text) from public;
+grant execute on function public.student_submit_task(text,text,text,uuid,text,text,text,text) to anon,authenticated;
+notify pgrst,'reload schema';
