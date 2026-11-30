@@ -277,7 +277,10 @@ begin
 end;
 $$;
 
-create or replace function public.teacher_view_task_submission(
+-- Recreate this RPC so PostgREST refreshes the exact argument names used by the UI.
+drop function if exists public.teacher_view_task_submission(uuid,uuid);
+
+create function public.teacher_view_task_submission(
   p_task_id uuid,
   p_pet_id uuid
 ) returns jsonb
