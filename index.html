@@ -992,6 +992,10 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
 @media(max-width:760px){#studentTaskModal .student-workspace-modal-head{padding:14px}#studentTaskModal .student-task{padding:13px}#studentTaskModal .student-task>b{font-size:14px}}
 </style>
 </style>
+
+<style id="teacher-task-students-dialog">
+.task-item-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.task-item-actions .task-all-button{margin:0}.task-view-students{border:1px solid #dcd8ff;background:#f4f2ff;color:#5546d9;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer}.dark-mode .task-view-students{background:#302c4c;color:#d5d0ff;border-color:#514a78}.teacher-task-students-overlay{position:fixed;inset:0;z-index:10100;background:rgba(9,12,24,.68);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}.teacher-task-students-overlay.show{display:flex}.teacher-task-students-dialog{width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#202433);border:1px solid var(--line,#ddd);border-radius:20px;box-shadow:0 24px 90px #0005;overflow:hidden}.teacher-task-students-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line,#ddd)}.teacher-task-students-head h2{margin:0;font-size:18px}.teacher-task-students-head p{margin:5px 0 0;color:var(--muted,#777);font-size:12px}.teacher-task-students-close{width:40px;height:40px;border:1px solid var(--line,#ddd);border-radius:11px;background:var(--surface2,#f6f6fa);color:inherit;font-size:24px;cursor:pointer}.teacher-task-students-body{padding:16px 20px;overflow:auto;min-height:0}.teacher-task-students-body .task-students{display:grid;grid-template-columns:1fr;gap:8px;margin:0}.teacher-task-students-body .task-student{font-size:12px;padding:10px 12px}.teacher-task-students-body .task-student-name{flex:1}.teacher-task-students-body .task-student button{white-space:nowrap}@media(max-width:560px){.task-item-actions{flex-direction:column}.task-item-actions button{width:100%}.teacher-task-students-overlay{padding:8px}.teacher-task-students-dialog{width:100%;max-height:96vh}.teacher-task-students-body{padding:10px}.teacher-task-students-body .task-student{flex-wrap:wrap}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -3754,114 +3758,65 @@ async function renderTasks() {
     const pets =
       [...document.querySelectorAll('#pets .pet')].filter(pet => pet.querySelector('h4'));
 
-    // 3. Hiển thị nhiệm vụ
+    // 3. Render tasks newest-first; student names are shown only inside the task detail dialog.
+    window.teacherTaskStudentRows = new Map();
+    const orderedPets = [...pets].sort((a,b) =>
+      (a.querySelector('h4')?.textContent || '').trim().localeCompare(
+        (b.querySelector('h4')?.textContent || '').trim(), 'vi',
+        { sensitivity: 'base' }
+      )
+    );
     list.innerHTML = tasks.map(task => {
-
       const dueDate = task.due_date
-        ? new Intl.DateTimeFormat('vi-VN').format(
-            new Date(task.due_date + 'T00:00:00')
-          )
+        ? new Intl.DateTimeFormat('vi-VN').format(new Date(task.due_date + 'T00:00:00'))
         : '';
-
+      const createdDate = task.created_at
+        ? new Intl.DateTimeFormat('vi-VN').format(new Date(task.created_at))
+        : '';
+      const studentRows = orderedPets.length
+        ? orderedPets.map(pet => {
+            const student = pet.querySelector('h4')?.textContent || 'Học sinh';
+            const petName = (pet.querySelector('.meta span')?.textContent || 'Pet').split(' · ')[0];
+            const done = safeCompletions.some(completion =>
+              String(completion.task_id) === String(task.id) &&
+              String(completion.pet_id) === String(pet.dataset.id)
+            );
+            const submission = submissionByTaskPet.get(String(task.id) + ':' + String(pet.dataset.id));
+            const submitted = Boolean(submission);
+            const submissionLabel = !submissionsLoaded ? 'Chưa thể tải trạng thái nộp bài' : submitted ? 'Đã nộp bài' : 'Chưa nộp bài';
+            return `
+              <div class="task-student">
+                <span class="task-student-name">
+                  👤 ${escapeHtml(student)} · 🐾 ${escapeHtml(petName)}
+                  <strong class="submission-mark ${!submissionsLoaded ? 'submission-unknown' : submitted ? 'submitted' : 'not-submitted'}" title="${submissionLabel}" aria-label="${submissionLabel}">${!submissionsLoaded ? '?' : submitted ? '✓' : '✕'}</strong>
+                </span>
+                <button class="${done ? 'done' : ''}" type="button" ${done ? 'disabled' : ''}
+                  onclick="completeTask('${task.id}', '${pet.dataset.id}')">${done ? '✓ Đã nhận EXP' : 'Hoàn thành'}</button>
+                <button type="button" class="task-submission-view" ${submitted ? '' : 'disabled'}
+                  onclick="viewStudentSubmissions('${pet.dataset.id}')">${submitted ? '📚 Bài đã nộp' : 'Chưa nộp'}</button>
+              </div>`;
+          }).join('')
+        : '<div class="task-empty">Chưa có học sinh có Pet.</div>';
+      window.teacherTaskStudentRows.set(String(task.id), studentRows);
       return `
         <article class="task-item">
-
           <div class="task-item-head">
-
             <div>
-              <h4>
-                🎯 ${escapeHtml(task.title)}
-              </h4>
-
-              <p>
-                ${escapeHtml(
-                  task.description || 'Nhiệm vụ của lớp'
-                )}
-                ${dueDate ? ' · Hạn: ' + dueDate : ''}
-              </p>
+              <h4>🎯 ${escapeHtml(task.title)}</h4>
+              <p>${escapeHtml(task.description || 'Nhiệm vụ của lớp')}${dueDate ? ' · Hạn: ' + dueDate : ''}${createdDate ? ' · Ngày tạo: ' + createdDate : ''}</p>
             </div>
-
             <div>
-              <span class="task-exp">
-                +${task.exp} EXP
-              </span>
-
-              <button
-                class="task-delete"
-                type="button"
-                onclick="deleteTask('${task.id}')">
-                Xóa
-              </button>
+              <span class="task-exp">+${task.exp} EXP</span>
+              <button class="task-delete" type="button" onclick="deleteTask('${task.id}')">Xóa</button>
             </div>
-
           </div>
-
-          <button
-            class="primary task-all-button"
-            type="button"
-            onclick="completeTaskForAll('${task.id}')">
-            ✓ Hoàn thành nhiệm vụ
-          </button>
-
-          <div class="task-students">
-
-            ${
-              pets.length
-                ? pets.map(pet => {
-
-                    const student =
-                      pet.querySelector('h4')?.textContent || 'Học sinh';
-
-                    const petName =
-                      (pet.querySelector('.meta span')?.textContent || 'Pet').split(' · ')[0];
-
-                    // Pet này đã hoàn thành task chưa?
-                    const done =
-                      safeCompletions.some(
-                        completion =>
-                          completion.task_id === task.id &&
-                          completion.pet_id === pet.dataset.id
-                      );
-                    const submission = submissionByTaskPet.get(String(task.id) + ':' + String(pet.dataset.id));
-                    const submitted = Boolean(submission);
-
-                    return `
-                      <div class="task-student">
-
-                        <span class="task-student-name">
-                          👤 ${escapeHtml(student)}
-                          ·
-                          🐾 ${escapeHtml(petName)}
-                          <strong class="submission-mark ${!submissionsLoaded ? 'submission-unknown' : submitted ? 'submitted' : 'not-submitted'}" title="${!submissionsLoaded ? 'Chưa thể tải trạng thái nộp bài' : submitted ? 'Đã nộp bài' : 'Chưa nộp bài'}" aria-label="${!submissionsLoaded ? 'Chưa thể tải trạng thái nộp bài' : submitted ? 'Đã nộp bài' : 'Chưa nộp bài'}">${!submissionsLoaded ? '?' : submitted ? '✓' : '✕'}</strong>
-                        </span>
-
-                        <button
-                          class="${done ? 'done' : ''}"
-                          type="button"
-                          ${done ? 'disabled' : ''}
-                          onclick="completeTask('${task.id}', '${pet.dataset.id}')">
-                          ${
-                            done
-                              ? '✓ Đã nhận EXP'
-                              : 'Hoàn thành'
-                          }
-                        </button>
-                        <button type="button" class="task-submission-view" ${submitted ? '' : 'disabled'} onclick="viewStudentSubmissions('${pet.dataset.id}')">${submitted ? '📚 Bài đã nộp' : 'Chưa nộp'}</button>
-
-                      </div>
-                    `;
-
-                  }).join('')
-
-                : '<div class="task-empty">Chưa có học sinh có Pet.</div>'
-            }
-
+          <div class="task-item-actions">
+            <button class="primary task-all-button" type="button" onclick="completeTaskForAll('${task.id}')">✓ Hoàn thành nhiệm vụ</button>
+            <button class="task-view-students" type="button" onclick="openTeacherTaskStudents('${task.id}', '${escapeHtml(task.title)}')">👥 Xem danh sách học sinh</button>
           </div>
-
-        </article>
-      `;
-
+        </article>`;
     }).join('');
+    ensureTeacherTaskStudentsModal();
 
   } catch (error) {
     console.error('❌ Lỗi renderTasks:', error);
@@ -6554,5 +6509,22 @@ function classPetMapStartWalk(marker,host,seed){
 })();
 </script>
 
+
+<script id="teacher-task-students-modal-script">
+function ensureTeacherTaskStudentsModal(){
+ let modal=document.getElementById('teacherTaskStudentsModal');if(modal)return modal;
+ modal=document.createElement('div');modal.id='teacherTaskStudentsModal';modal.className='teacher-task-students-overlay';modal.innerHTML='<section class="teacher-task-students-dialog" role="dialog" aria-modal="true" aria-labelledby="teacherTaskStudentsTitle"><header class="teacher-task-students-head"><div><h2 id="teacherTaskStudentsTitle">Danh sách học sinh</h2><p>Học sinh được sắp xếp theo thứ tự ABC.</p></div><button type="button" class="teacher-task-students-close" aria-label="Đóng" onclick="closeTeacherTaskStudents()">×</button></header><div class="teacher-task-students-body"><div id="teacherTaskStudentsContent"></div></div></section>';
+ modal.addEventListener('click',event=>{if(event.target===modal)closeTeacherTaskStudents();});document.body.appendChild(modal);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTeacherTaskStudents();});return modal;
+}
+function openTeacherTaskStudents(taskId,title){
+ const modal=ensureTeacherTaskStudentsModal(),content=document.getElementById('teacherTaskStudentsContent');
+ const rows=window.teacherTaskStudentRows?.get(String(taskId));
+ document.getElementById('teacherTaskStudentsTitle').textContent='👥 '+(title||'Danh sách học sinh');
+ content.innerHTML='<div class="task-students">'+(rows||'<div class="task-empty">Không có danh sách học sinh.</div>')+'</div>';
+ modal.classList.add('show');document.body.style.overflow='hidden';
+}
+function closeTeacherTaskStudents(){const modal=document.getElementById('teacherTaskStudentsModal');if(modal)modal.classList.remove('show');document.body.style.overflow='';}
+</script>
 </body>
 </html>
