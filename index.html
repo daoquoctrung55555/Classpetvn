@@ -731,6 +731,20 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
  #studentsPetsSection .pet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:450px){#studentsPetsSection .pet-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Recent activity: show about five entries at once, scroll for older records. */
+#activitySection #activityList{
+ max-height:355px;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#b8b2f5 transparent;
+}
+#activitySection #activityList::-webkit-scrollbar{width:7px}
+#activitySection #activityList::-webkit-scrollbar-track{background:transparent}
+#activitySection #activityList::-webkit-scrollbar-thumb{background:#b8b2f5;border-radius:8px}
+.dark-mode #activitySection #activityList{scrollbar-color:#69618f transparent}
+.dark-mode #activitySection #activityList::-webkit-scrollbar-thumb{background:#69618f}
 </style>
 <style id="classpet-tasks-page">
 /* Dedicated task workspace; preserve existing task controls and modal handlers. */
