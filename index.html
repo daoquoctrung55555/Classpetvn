@@ -3760,6 +3760,7 @@ async function renderTasks() {
 
     // 3. Render tasks newest-first; student names are shown only inside the task detail dialog.
     window.teacherTaskStudentRows = new Map();
+    window.teacherTaskTitles = new Map();
     const orderedPets = [...pets].sort((a,b) =>
       (a.querySelector('h4')?.textContent || '').trim().localeCompare(
         (b.querySelector('h4')?.textContent || '').trim(), 'vi',
@@ -3798,6 +3799,7 @@ async function renderTasks() {
           }).join('')
         : '<div class="task-empty">Chưa có học sinh có Pet.</div>';
       window.teacherTaskStudentRows.set(String(task.id), studentRows);
+      window.teacherTaskTitles.set(String(task.id), task.title || 'Nhiệm vụ');
       return `
         <article class="task-item">
           <div class="task-item-head">
@@ -3812,11 +3814,12 @@ async function renderTasks() {
           </div>
           <div class="task-item-actions">
             <button class="primary task-all-button" type="button" onclick="completeTaskForAll('${task.id}')">✓ Hoàn thành nhiệm vụ</button>
-            <button class="task-view-students" type="button" onclick="openTeacherTaskStudents('${task.id}', '${escapeHtml(task.title)}')">👥 Xem danh sách học sinh</button>
+            <button class="task-view-students" type="button" onclick="openTeacherTaskStudents('${task.id}')">👥 Xem danh sách học sinh</button>
           </div>
         </article>`;
     }).join('');
     ensureTeacherTaskStudentsModal();
+    refreshTeacherTaskStudentsModal();
 
   } catch (error) {
     console.error('❌ Lỗi renderTasks:', error);
@@ -6517,12 +6520,15 @@ function ensureTeacherTaskStudentsModal(){
  modal.addEventListener('click',event=>{if(event.target===modal)closeTeacherTaskStudents();});document.body.appendChild(modal);
  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTeacherTaskStudents();});return modal;
 }
-function openTeacherTaskStudents(taskId,title){
- const modal=ensureTeacherTaskStudentsModal(),content=document.getElementById('teacherTaskStudentsContent');
- const rows=window.teacherTaskStudentRows?.get(String(taskId));
- document.getElementById('teacherTaskStudentsTitle').textContent='👥 '+(title||'Danh sách học sinh');
- content.innerHTML='<div class="task-students">'+(rows||'<div class="task-empty">Không có danh sách học sinh.</div>')+'</div>';
- modal.classList.add('show');document.body.style.overflow='hidden';
+function openTeacherTaskStudents(taskId){
+ const modal=ensureTeacherTaskStudentsModal();modal.dataset.taskId=String(taskId);modal.classList.add('show');document.body.style.overflow='hidden';refreshTeacherTaskStudentsModal();
+}
+function refreshTeacherTaskStudentsModal(){
+ const modal=document.getElementById('teacherTaskStudentsModal');if(!modal?.classList.contains('show'))return;
+ const taskId=modal.dataset.taskId,rows=window.teacherTaskStudentRows?.get(String(taskId)),title=window.teacherTaskTitles?.get(String(taskId))||'Danh sách học sinh';
+ const heading=document.getElementById('teacherTaskStudentsTitle'),content=document.getElementById('teacherTaskStudentsContent');
+ if(heading)heading.textContent='👥 '+title;
+ if(content)content.innerHTML='<div class="task-students">'+(rows||'<div class="task-empty">Không có danh sách học sinh.</div>')+'</div>';
 }
 function closeTeacherTaskStudents(){const modal=document.getElementById('teacherTaskStudentsModal');if(modal)modal.classList.remove('show');document.body.style.overflow='';}
 </script>
