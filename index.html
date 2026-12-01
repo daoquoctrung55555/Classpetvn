@@ -771,6 +771,12 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
 @media(max-width:1050px){#studentsPetsSection>.pets-section-head{grid-template-columns:minmax(0,1fr);gap:15px}#studentsPetsSection .pets-section-title p{max-width:none}}
 @media(max-width:700px){#studentsPetsSection>.pets-section-head{padding:15px!important}#studentsPetsSection .pets-section-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#studentsPetsSection .pets-section-actions button{min-height:42px;padding:9px 8px!important;font-size:13px}}
 </style>
+<style id="classpet-all-pets-modal-click-fix">
+/* Keep the selected pet detail dialog above the all-pets overlay. */
+#petModal{z-index:10070!important}
+#allPetsModal{z-index:10050}
+#studentsPetsSection .pets-section-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+</style>
 <style id="classpet-pets-scroll-modal">
 #studentsPetsSection #pets{
  max-height:760px;
@@ -899,12 +905,12 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
       <div class="head pets-section-head">
         <div class="pets-section-title"><h3 id="petsTitle">👥 Học sinh & Pet của lớp</h3><p>Mỗi học sinh tương ứng với một pet trong lớp.</p></div>
         <div class="pets-section-actions">
+          <button class="primary" type="button" onclick="openAddModal()">＋ Thêm Pet</button>
+          <button class="pet-action" type="button" onclick="exportStudentPetList()">📥 Xuất Excel</button>
           <button class="pet-action" id="showAllPetsButton" type="button" onclick="openAllPetsModal()">🐾 Xem tất cả Pet</button>
-          <button class="pet-action" id="teacherRefreshButton" type="button" onclick="refreshTeacherClass()">↻ Làm mới</button>
-          <button class="pet-action" type="button" onclick="exportStudentPetList()">📥 Xuất danh sách</button>
-          <button class="primary" onclick="openAddModal()">＋ Thêm học sinh & pet</button>
           <button class="pet-action" type="button" onclick="feedAll()">🍖 Cho tất cả ăn</button>
-          <button class="primary" onclick="deleteAllPets()">🗑️ Xoá tất cả</button>
+          <button class="pet-action" id="teacherRefreshButton" type="button" onclick="refreshTeacherClass()">↻ Làm mới</button>
+          <button class="primary" type="button" onclick="deleteAllPets()">🗑️ Xoá tất cả</button>
         </div>
       </div>
       <div class="tools"><div class="search"><span>⌕</span><input id="q" placeholder="Tìm học sinh hoặc pet..." oninput="searchPets()"></div><select class="filter" id="statusFilter" onchange="filterStatus()" aria-label="Lọc trạng thái Pet"><option value="all">Tất cả trạng thái</option><option value="ok">Đang khỏe</option><option value="hungry">Cần chăm sóc</option><option value="danger">Nguy hiểm / đã qua đời</option></select></div>
@@ -5046,7 +5052,7 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') clos
 
 function closePetModal() {
   petModal.classList.remove('show');
-  document.body.style.overflow = '';
+  if(!document.getElementById('allPetsModal')?.classList.contains('show'))document.body.style.overflow = '';
   selectedPet = null;
   const feedButton = document.getElementById('petModalFeedButton');
   if (feedButton) feedButton.hidden = false;
