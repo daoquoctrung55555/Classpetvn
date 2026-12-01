@@ -3815,6 +3815,7 @@ async function renderTasks() {
           <div class="task-item-actions">
             <button class="primary task-all-button" type="button" onclick="completeTaskForAll('${task.id}')">✓ Hoàn thành nhiệm vụ</button>
             <button class="task-view-students" type="button" onclick="openTeacherTaskStudents('${task.id}')">👥 Xem danh sách học sinh</button>
+            <button class="task-view-students" type="button" onclick="openTeacherTaskStudents('${task.id}')">📚 Xem bài học sinh nộp</button>
           </div>
         </article>`;
     }).join('');
