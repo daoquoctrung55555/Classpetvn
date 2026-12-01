@@ -361,8 +361,8 @@ body.dark-mode .student-portal :is(h1,h2,h3,h4,p,label,small,span){color:inherit
 .classpet-race-board{display:grid;gap:9px}
 .classpet-race-lane{--race-pet-width:54px;position:relative;min-height:84px;border-radius:13px;overflow:hidden;border:1px solid #d4dbe6;background:repeating-linear-gradient(0deg,#424c5e 0 35px,#4b5669 35px 70px);box-shadow:inset 0 3px 8px #18223540}
 .classpet-race-lane:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #ffffff78;transform:translateY(-50%)}
-.classpet-race-lane:after{content:"";position:absolute;left:calc(87% + var(--race-pet-width) - 8.5px);right:auto;top:0;bottom:0;width:17px;background:repeating-linear-gradient(0deg,#fff 0 12px,#263449 12px 24px);opacity:.95}
-.classpet-race-finish-marker{position:absolute;left:calc(87% + var(--race-pet-width));top:3px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:3px;padding:4px 8px;border:1px solid #f7d76d;border-radius:8px;background:linear-gradient(135deg,#fff9d8,#fff);color:#25334a;font-size:10px;font-weight:950;white-space:nowrap;box-shadow:0 3px 9px #101a2d35;pointer-events:none}.classpet-race-finish-marker:after{content:"";position:absolute;left:50%;top:100%;width:3px;height:48px;transform:translateX(-50%);background:linear-gradient(#ffd94d,#fff 85%);box-shadow:0 0 5px #ffe66b}.classpet-race-finish-marker b{font-size:18px;line-height:1;margin-right:1px}
+.classpet-race-lane:after{content:"";position:absolute;left:calc(87% - 8.5px);right:auto;top:0;bottom:0;width:17px;background:repeating-linear-gradient(0deg,#fff 0 12px,#263449 12px 24px);opacity:.95}
+.classpet-race-finish-marker{position:absolute;left:87%;top:3px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:3px;padding:4px 8px;border:1px solid #f7d76d;border-radius:8px;background:linear-gradient(135deg,#fff9d8,#fff);color:#25334a;font-size:10px;font-weight:950;white-space:nowrap;box-shadow:0 3px 9px #101a2d35;pointer-events:none}.classpet-race-finish-marker:after{content:"";position:absolute;left:50%;top:100%;width:3px;height:48px;transform:translateX(-50%);background:linear-gradient(#ffd94d,#fff 85%);box-shadow:0 0 5px #ffe66b}.classpet-race-finish-marker b{font-size:18px;line-height:1;margin-right:1px}
 .classpet-race-lane-label{position:absolute;left:8px;top:8px;z-index:2;background:#fff;color:#36445b;border-radius:7px;padding:3px 7px;font-size:10px;font-weight:900;box-shadow:0 2px 6px #0002}
 .classpet-race-runner{position:absolute;left:0;top:50%;transform:translate(0,-50%);z-index:3;display:flex;align-items:center;gap:5px;max-width:180px;white-space:nowrap;will-change:left;transition:filter .2s}
 .classpet-race-runner .race-pet-face{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#e4eaff 75%);border:2px solid #fff;box-shadow:0 4px 12px #101a2d55;font-size:27px;animation:racePetBob .32s ease-in-out infinite alternate}
@@ -6205,7 +6205,7 @@ function classPetRaceRenderRanking(items,final=false){
  const box=document.getElementById('classPetRaceRanking'),caption=document.getElementById('classPetRaceRankCaption');if(!box)return;box.innerHTML='';
  if(caption)caption.textContent=final?'Kết quả lượt đua':'Danh sách tham gia';
  items.forEach((item,index)=>{
-  const row=document.createElement('div');row.className='classpet-race-rank-row'+(index<5?' top-five':'')+(index===0&&final?' is-winner':'');
+  const row=document.createElement('div');row.dataset.raceIndex=String(classPetRaceParticipants.indexOf(item));row.className='classpet-race-rank-row'+(index<5?' top-five':'')+(index===0&&final?' is-winner':'');
   const num=document.createElement('span');num.className='classpet-race-rank-num';num.textContent=index===0&&final?'🏆':index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);
   const face=classPetRaceModelFace(item.model,item.emoji,true);
   const name=document.createElement('span');name.className='classpet-race-rank-name';name.textContent=item.name;
@@ -6263,10 +6263,12 @@ function startClassPetRace(){
   });
  }
  function updateLiveRanking(){
-  const ordered=classPetRaceParticipants.map((item,index)=>({item,index,done:finished.includes(index),time:durations[index]})).sort((a,b)=>(a.done?0:1)-(b.done?0:1)||a.time-b.time).map(entry=>entry.item);
+  const active=classPetRaceParticipants.map((item,index)=>({item,index,done:finished.includes(index),position:parseFloat(getComputedStyle(runners[index]).left)||0}))
+   .filter(entry=>!entry.done).sort((a,b)=>b.position-a.position);
+  const ordered=[...finished.map(index=>classPetRaceParticipants[index]),...active.map(entry=>entry.item)];
   classPetRaceRenderRanking(ordered,false);
   const box=document.getElementById('classPetRaceRanking');
-  if(box){[...box.children].forEach((row,index)=>{const state=row.querySelector('.classpet-race-rank-state');if(state)state.textContent=finished.includes(classPetRaceParticipants.findIndex(p=>p.name===row.querySelector('.classpet-race-rank-name')?.textContent))?'Đã cán đích':'Đang đua';});}
+  if(box)[...box.children].forEach(row=>{const index=Number(row.dataset.raceIndex),state=row.querySelector('.classpet-race-rank-state');if(state)state.textContent=finished.includes(index)?'Đã cán đích':'Đang đua';});
  }
  runners.forEach((runner,index)=>{
   runner.style.left='0%';runner.classList.remove('race-winner','race-overtake');runner.dataset.raceAnimation='active';
