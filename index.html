@@ -761,6 +761,28 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
 .main.classpet-tasks-mode #tasksSection .task-item{min-width:0}
 @media(max-width:800px){.main.classpet-tasks-mode #tasksSection .task-list{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style id="classpet-pets-scroll-modal">
+#studentsPetsSection #pets{
+ max-height:760px;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#b8b2f5 transparent;
+}
+#studentsPetsSection #pets::-webkit-scrollbar,.all-pets-grid::-webkit-scrollbar{width:8px}
+#studentsPetsSection #pets::-webkit-scrollbar-thumb,.all-pets-grid::-webkit-scrollbar-thumb{background:#b8b2f5;border-radius:10px}
+.all-pets-modal-bg{position:fixed;inset:0;z-index:10050;background:rgba(9,12,24,.68);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:22px}
+.all-pets-modal-bg.show{display:flex}
+.all-pets-modal{width:min(1180px,96vw);max-height:92vh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--text,#202433);border:1px solid var(--line,#ddd);border-radius:22px;box-shadow:0 24px 90px #0005;overflow:hidden}
+.all-pets-modal-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 22px;border-bottom:1px solid var(--line,#ddd);flex:0 0 auto}
+.all-pets-modal-head h2{margin:0;font-size:20px}
+.all-pets-modal-head p{margin:5px 0 0;color:var(--muted,#777);font-size:13px}
+.all-pets-close{width:40px;height:40px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--surface,#f6f6f9);color:inherit;font-size:22px;cursor:pointer}
+.all-pets-grid{overflow-y:auto;max-height:none;flex:1;align-content:start;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px}
+@media(max-width:1050px){.all-pets-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.all-pets-modal-bg{padding:9px}.all-pets-modal{width:100%;max-height:96vh;border-radius:16px}.all-pets-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:9px}.all-pets-modal-head{padding:13px 15px}}
+@media(max-width:430px){.all-pets-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -864,7 +886,7 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
 
   <div class="layout">
     <section class="card" id="studentsPetsSection">
-      <div class="head"><div><h3 id="petsTitle">👥 Học sinh & Pet của lớp</h3><p>Mỗi học sinh tương ứng với một pet trong lớp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pet-action" id="teacherRefreshButton" type="button" onclick="refreshTeacherClass()">↻ Làm mới</button><button class="pet-action" type="button" onclick="exportStudentPetList()">📥 Xuất danh sách</button><button class="primary" onclick="openAddModal()">＋ Thêm học sinh & pet</button><button class="pet-action" type="button" onclick="feedAll()">🍖 Cho tất cả ăn</button><button class="primary" onclick="deleteAllPets()">🗑️ Xoá tất cả</button></div></div>
+      <div class="head"><div><h3 id="petsTitle">👥 Học sinh & Pet của lớp</h3><p>Mỗi học sinh tương ứng với một pet trong lớp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pet-action" id="showAllPetsButton" type="button" onclick="openAllPetsModal()">🐾 Xem tất cả Pet</button><button class="pet-action" id="teacherRefreshButton" type="button" onclick="refreshTeacherClass()">↻ Làm mới</button><button class="pet-action" type="button" onclick="exportStudentPetList()">📥 Xuất danh sách</button><button class="primary" onclick="openAddModal()">＋ Thêm học sinh & pet</button><button class="pet-action" type="button" onclick="feedAll()">🍖 Cho tất cả ăn</button><button class="primary" onclick="deleteAllPets()">🗑️ Xoá tất cả</button></div></div>
       <div class="tools"><div class="search"><span>⌕</span><input id="q" placeholder="Tìm học sinh hoặc pet..." oninput="searchPets()"></div><select class="filter" id="statusFilter" onchange="filterStatus()" aria-label="Lọc trạng thái Pet"><option value="all">Tất cả trạng thái</option><option value="ok">Đang khỏe</option><option value="hungry">Cần chăm sóc</option><option value="danger">Nguy hiểm / đã qua đời</option></select></div>
       <div class="pet-grid" id="pets"></div>
     </section>
@@ -1051,6 +1073,12 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
     <div class="student-reward-result-exp" id="studentRewardResultExp">+30 <small>EXP</small></div>
     <p class="student-reward-result-level" id="studentRewardResultLevel">Pet tiếp tục lớn lên mỗi ngày!</p>
     <button class="student-reward-result-button" type="button" onclick="closeStudentRewardResult()">Tuyệt vời!</button>
+  </div>
+</div>
+<div class="modal-bg all-pets-modal-bg" id="allPetsModal" aria-hidden="true" onclick="if(event.target===this)closeAllPetsModal()">
+  <div class="all-pets-modal" role="dialog" aria-modal="true" aria-labelledby="allPetsModalTitle">
+    <div class="all-pets-modal-head"><div><h2 id="allPetsModalTitle">🐾 Tất cả Pet</h2><p id="allPetsModalCount">Danh sách Pet của lớp</p></div><button type="button" class="all-pets-close" aria-label="Đóng cửa sổ" onclick="closeAllPetsModal()">✕</button></div>
+    <div class="pet-grid all-pets-grid" id="allPetsGrid"></div>
   </div>
 </div>
 <div class="modal-bg" id="petModal">
@@ -4820,6 +4848,34 @@ function applyFilters() {
   });
 }
 
+let allPetsModalOriginalParent=null;
+let allPetsModalPets=[];
+function openAllPetsModal(){
+ const modal=document.getElementById('allPetsModal'),source=document.getElementById('pets'),grid=document.getElementById('allPetsGrid');
+ if(!modal||!source||!grid)return;
+ if(modal.classList.contains('show'))return;
+ allPetsModalOriginalParent=source;
+ allPetsModalPets=[...source.querySelectorAll('.pet')];
+ grid.replaceChildren();
+ allPetsModalPets.forEach(pet=>grid.appendChild(pet));
+ const count=document.getElementById('allPetsModalCount');
+ if(count)count.textContent=allPetsModalPets.length+' Pet trong lớp · Cuộn để xem toàn bộ';
+ modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';
+ document.getElementById('allPetsModalTitle')?.focus?.();
+}
+function closeAllPetsModal(){
+ const modal=document.getElementById('allPetsModal'),grid=document.getElementById('allPetsGrid');
+ if(!modal||!modal.classList.contains('show'))return;
+ if(allPetsModalOriginalParent){
+  allPetsModalPets.forEach(pet=>allPetsModalOriginalParent.appendChild(pet));
+ }
+ if(grid)grid.replaceChildren();
+ allPetsModalPets=[];allPetsModalOriginalParent=null;
+ modal.classList.remove('show');modal.setAttribute('aria-hidden','true');
+ document.body.style.overflow='';
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAllPetsModal();});
 function searchPets() { applyFilters(); }
 function filterStatus() { applyFilters(); }
 
