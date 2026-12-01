@@ -1024,6 +1024,20 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
 @media(max-width:420px){.top-actions .icon{width:34px;height:34px}.mobile-menu-button{width:38px;height:38px;flex-basis:38px}.hello h1{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.sidebar,.mobile-menu-backdrop{transition:none}}
 </style>
+<style id="classpet-map-2-5d-upgrade">
+/* Cozy fantasy 2.5D relief layer: painted terrain, height, rivers and forest depth */
+.classpet-map-world{isolation:isolate!important;background:linear-gradient(145deg,#bfe7b1,#9dd8a5 45%,#91d4c4 72%,#b5e6d7)!important}
+.classpet-map-world:before{z-index:0!important;opacity:.42!important;background-image:repeating-radial-gradient(ellipse at 30% 35%,transparent 0 38px,#ffffff17 40px 42px,transparent 44px 88px),radial-gradient(ellipse at 50% 50%,#fff5 0%,transparent 66%)!important}
+.classpet-map-world:after{z-index:0!important;opacity:.24!important;mix-blend-mode:soft-light!important}
+.classpet-map-relief{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none;filter:saturate(1.04)}
+.classpet-map-scenery{z-index:3!important}
+.map-route{z-index:3!important;filter:drop-shadow(0 3px 2px #6e9d7c35)}
+.map-biome-title{z-index:6!important}
+.map-pet-marker{z-index:8!important;filter:drop-shadow(0 9px 7px #315b4935)}
+.map-pet-marker .map-pet-label{border:1px solid #ffffffd9!important;backdrop-filter:blur(8px)!important}
+@media(max-width:760px){.classpet-map-relief{filter:saturate(1.02)}}
+@media(prefers-reduced-motion:reduce){.classpet-map-relief{filter:none}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1083,6 +1097,58 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
  <span class="scenery-waterfall">💧 🪨 💧</span><span class="scenery-crystal">💎 ✨ 💎</span>
  <span class="scenery-shore">🐚 🪸 🐚</span><span class="scenery-bushes">🍀 🌿 🍀 🌿</span>
  </div>
+        <svg class="classpet-map-relief" viewBox="0 0 2600 1600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="cpReliefGrass" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#d0efab"/><stop offset=".48" stop-color="#a9dc91"/><stop offset="1" stop-color="#78c47e"/></linearGradient>
+            <linearGradient id="cpReliefJungle" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9cdda0"/><stop offset=".55" stop-color="#4bb889"/><stop offset="1" stop-color="#278e78"/></linearGradient>
+            <linearGradient id="cpReliefSnow" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f8ffff"/><stop offset=".55" stop-color="#c6e9f2"/><stop offset="1" stop-color="#8bc5df"/></linearGradient>
+            <linearGradient id="cpReliefSand" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffe9ae"/><stop offset=".55" stop-color="#f3c978"/><stop offset="1" stop-color="#d99a56"/></linearGradient>
+            <linearGradient id="cpReliefWater" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#80d9ec"/><stop offset=".5" stop-color="#3eacd6"/><stop offset="1" stop-color="#2388c2"/></linearGradient>
+            <linearGradient id="cpReliefRock" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9bb7a0"/><stop offset="1" stop-color="#567d71"/></linearGradient>
+            <pattern id="cpReliefContour" width="170" height="130" patternUnits="userSpaceOnUse"><path d="M-20 75 Q35 15 95 55 T190 45 M-10 105 Q45 45 105 85 T190 75" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/></pattern>
+            <filter id="cpReliefShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <g id="cpMapTree"><ellipse cx="0" cy="26" rx="29" ry="12" fill="#386b4d" opacity=".22"/><path d="M-6 17 L-3-8 L5-8 L9 17Z" fill="#8b6847"/><path d="M0-48 L-31-5 L-14-8 L-36 17 L-8 12 L0 28 L8 12 L36 17 L14-8 L31-5Z" fill="#246d50" stroke="#185b45" stroke-width="3" stroke-linejoin="round"/><path d="M0-48 L-10-17 L-2-20 L-8 1 L0-2 L0 28 L8 12 L36 17 L14-8 L31-5Z" fill="#3b9667" opacity=".8"/><path d="M-19-7 L-4-28 L-8-13Z" fill="#9cdaa0" opacity=".65"/></g>
+            <g id="cpMapPine"><ellipse cx="0" cy="22" rx="23" ry="9" fill="#456e79" opacity=".2"/><path d="M0-44 L-27 1 L-13-2 L-29 19 L-7 13 L0 27 L7 13 L29 19 L13-2 L27 1Z" fill="#397b83" stroke="#28616d" stroke-width="2.5" stroke-linejoin="round"/><path d="M0-44 L-7-9 L0-12 L7 13 L29 19 L13-2 L27 1Z" fill="#73b7b9"/></g>
+          </defs>
+          <g opacity=".96">
+            <path d="M100 260 Q250 100 520 160 Q730 190 800 410 Q850 620 700 770 Q510 900 250 760 Q70 650 100 260Z" fill="url(#cpReliefJungle)" stroke="#e7f7d5" stroke-width="14" filter="url(#cpReliefShadow)"/>
+            <path d="M100 260 Q250 100 520 160 Q730 190 800 410 Q850 620 700 770 Q510 900 250 760 Q70 650 100 260Z" fill="url(#cpReliefContour)"/>
+            <path d="M940 180 Q1200 60 1510 170 Q1740 260 1700 500 Q1640 680 1370 720 Q1100 730 930 540 Q820 380 940 180Z" fill="url(#cpReliefGrass)" stroke="#e9f6d9" stroke-width="14" filter="url(#cpReliefShadow)"/>
+            <path d="M940 180 Q1200 60 1510 170 Q1740 260 1700 500 Q1640 680 1370 720 Q1100 730 930 540 Q820 380 940 180Z" fill="url(#cpReliefContour)"/>
+            <path d="M1760 150 Q2070 45 2390 200 Q2570 340 2460 620 Q2350 820 2090 770 Q1840 700 1730 490 Q1650 300 1760 150Z" fill="url(#cpReliefSnow)" stroke="#f7ffff" stroke-width="15" filter="url(#cpReliefShadow)"/>
+            <path d="M1800 245 Q2020 120 2230 235 Q2340 300 2390 420 L2300 475 L2190 400 L2080 490 L1960 390 L1840 430Z" fill="#eaf9ff" opacity=".9"/>
+            <path d="M1770 530 Q1980 420 2180 530 T2470 530" fill="none" stroke="#6aaac8" stroke-opacity=".28" stroke-width="12"/>
+            <path d="M1850 600 Q2100 490 2390 620" fill="none" stroke="#6aaac8" stroke-opacity=".22" stroke-width="9"/>
+            <path d="M1830 930 Q2050 760 2390 900 Q2590 1060 2450 1320 Q2280 1510 1960 1390 Q1730 1280 1760 1080Z" fill="url(#cpReliefSand)" stroke="#fff0c8" stroke-width="15" filter="url(#cpReliefShadow)"/>
+            <path d="M1840 1080 Q2030 910 2260 1010 T2500 1120" fill="none" stroke="#fff4d0" stroke-width="22" stroke-linecap="round" opacity=".65"/>
+            <path d="M1830 1200 Q2050 1040 2290 1160 T2460 1260" fill="none" stroke="#c88749" stroke-width="13" stroke-linecap="round" opacity=".25"/>
+            <path d="M170 1010 Q380 840 650 960 Q850 1060 790 1290 Q700 1510 430 1480 Q160 1430 100 1220Z" fill="url(#cpReliefWater)" stroke="#bcecf5" stroke-width="14" filter="url(#cpReliefShadow)"/>
+            <path d="M180 1160 Q360 1030 610 1120 T760 1270" fill="none" stroke="#c9f7ff" stroke-width="18" stroke-linecap="round" opacity=".5"/>
+            <path d="M1040 1110 Q1230 930 1470 1020 Q1680 1110 1620 1330 Q1510 1510 1260 1450 Q1010 1390 990 1230Z" fill="#d7c7f4" stroke="#f2e9ff" stroke-width="14" filter="url(#cpReliefShadow)"/>
+            <path d="M1090 1210 Q1280 1050 1500 1160 T1580 1310" fill="none" stroke="#fff6ff" stroke-width="17" stroke-linecap="round" opacity=".55"/>
+          </g>
+          <g filter="url(#cpReliefShadow)">
+            <path d="M1120 390 L1270 145 L1410 390Z" fill="url(#cpReliefRock)" stroke="#eff9e9" stroke-width="7"/><path d="M1270 145 L1310 280 L1410 390 L1270 365 L1120 390Z" fill="#527f78" opacity=".75"/><path d="M1270 145 L1237 250 L1270 232 L1300 275Z" fill="#f7ffff"/><path d="M1237 250 L1190 330 L1270 300 L1300 275 L1350 345 L1270 365Z" fill="#d7f0ec"/>
+            <path d="M1470 450 L1610 210 L1750 450Z" fill="url(#cpReliefRock)" stroke="#eaf6ed" stroke-width="7"/><path d="M1610 210 L1640 330 L1750 450 L1610 420 L1470 450Z" fill="#4d786f" opacity=".8"/><path d="M1610 210 L1575 280 L1610 270 L1640 330Z" fill="#fff"/><path d="M1575 280 L1530 370 L1610 340 L1640 330 L1695 390 L1610 420Z" fill="#d5ece7"/>
+            <path d="M2050 330 L2200 95 L2350 330Z" fill="#9fc5d5" stroke="#f7ffff" stroke-width="8"/><path d="M2200 95 L2240 235 L2350 330 L2200 300 L2050 330Z" fill="#77a9c2"/><path d="M2200 95 L2165 190 L2200 176 L2240 235Z" fill="#fff"/><path d="M2165 190 L2110 270 L2200 240 L2240 235 L2295 280 L2200 300Z" fill="#e8f8ff"/>
+            <path d="M2370 460 L2480 280 L2570 470Z" fill="#a6c9d7" stroke="#f7ffff" stroke-width="7"/><path d="M2480 280 L2510 400 L2570 470 L2480 445 L2370 460Z" fill="#7daec2"/><path d="M2480 280 L2455 345 L2480 337 L2510 400Z" fill="#fff"/>
+          </g>
+          <g opacity=".85">
+            <path d="M1350 450 C1450 540 1370 640 1510 720 S1700 850 1640 980 S1470 1100 1510 1230" fill="none" stroke="#287eb4" stroke-width="48" stroke-linecap="round"/>
+            <path d="M1350 450 C1450 540 1370 640 1510 720 S1700 850 1640 980 S1470 1100 1510 1230" fill="none" stroke="#67cce9" stroke-width="34" stroke-linecap="round"/>
+            <path d="M1350 450 C1450 540 1370 640 1510 720 S1700 850 1640 980 S1470 1100 1510 1230" fill="none" stroke="#c7f7ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="22 38" opacity=".7"/>
+            <path d="M650 620 C800 700 900 650 1030 760 S1160 920 1260 980" fill="none" stroke="#287eb4" stroke-width="32" stroke-linecap="round"/>
+            <path d="M650 620 C800 700 900 650 1030 760 S1160 920 1260 980" fill="none" stroke="#71d3ed" stroke-width="22" stroke-linecap="round"/>
+          </g>
+          <g fill="none" stroke="#fff8d8" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" opacity=".8"><path d="M560 850 C760 820 850 940 1030 900 S1280 820 1420 920 S1660 1080 1830 1010"/><path d="M1030 900 C980 1030 910 1110 790 1160"/><path d="M1420 920 C1510 810 1600 760 1710 770"/></g>
+          <g fill="none" stroke="#c49d64" stroke-width="5" stroke-linecap="round" stroke-dasharray="5 19" opacity=".65"><path d="M560 850 C760 820 850 940 1030 900 S1280 820 1420 920 S1660 1080 1830 1010"/><path d="M1030 900 C980 1030 910 1110 790 1160"/></g>
+          <g opacity=".94">
+            <use href="#cpMapTree" x="235" y="315"/><use href="#cpMapTree" x="340" y="250"/><use href="#cpMapTree" x="455" y="340"/><use href="#cpMapTree" x="560" y="285"/><use href="#cpMapTree" x="650" y="430"/><use href="#cpMapTree" x="290" y="505"/><use href="#cpMapTree" x="445" y="565"/><use href="#cpMapTree" x="585" y="500"/><use href="#cpMapTree" x="705" y="590"/>
+            <use href="#cpMapTree" x="1040" y="315"/><use href="#cpMapTree" x="1140" y="370"/><use href="#cpMapTree" x="1530" y="570"/><use href="#cpMapTree" x="1440" y="625"/><use href="#cpMapTree" x="1130" y="620"/><use href="#cpMapTree" x="960" y="510"/>
+            <use href="#cpMapPine" x="1900" y="430"/><use href="#cpMapPine" x="1990" y="510"/><use href="#cpMapPine" x="2100" y="555"/><use href="#cpMapPine" x="2310" y="560"/><use href="#cpMapPine" x="2240" y="650"/>
+          </g>
+          <g fill="#f8ffff" opacity=".6"><ellipse cx="780" cy="235" rx="75" ry="20"/><ellipse cx="880" cy="250" rx="44" ry="14"/><ellipse cx="1830" cy="790" rx="65" ry="19"/></g>
+        </svg>
         <div class="map-route map-route-one"></div><div class="map-route map-route-two"></div>
         <div class="map-decor map-decor-one">🌴</div><div class="map-decor map-decor-two">☁️</div><div class="map-decor map-decor-three">🌈</div><div class="map-decor map-decor-four">⛵</div><div class="map-decor map-decor-five">🌻</div>
         <div class="map-biome map-biome-tropical" data-map-zone="tropical"><div class="map-biome-title"><b>🌴 Rừng nhiệt đới</b><small>Nóng ẩm · Mưa nhiều</small></div><div class="map-zone-pets"></div><span class="map-biome-deco">🌿 🍃 🌺</span></div>
