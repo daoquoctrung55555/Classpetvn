@@ -3282,7 +3282,27 @@ async function completeTask(taskId, petId) {
     const studentName =
       pet?.querySelector('h4')?.textContent || 'Học sinh';
 
-    // Gọi RPC Supabase
+    // Chỉ trao EXP khi học sinh đã nộp bài cho đúng nhiệm vụ.
+    const { data: submission, error: submissionError } =
+      await supabaseClient
+        .from('task_submissions')
+        .select('task_id')
+        .eq('task_id', taskId)
+        .eq('pet_id', petId)
+        .limit(1);
+
+    if (submissionError) {
+      console.error('Không kiểm tra được bài nộp:', submissionError);
+      toast('Không kiểm tra được trạng thái nộp bài. Chưa trao EXP.');
+      return;
+    }
+
+    if (!Array.isArray(submission) || submission.length === 0) {
+      toast(studentName + ' chưa nộp bài nên chưa được cộng EXP.');
+      return;
+    }
+
+    // Gọi RPC Supabase sau khi xác nhận đã nộp bài
     const { data, error } =
       await supabaseClient.rpc(
         'complete_task_for_pet',
@@ -3403,16 +3423,38 @@ async function completeTaskForAll(taskId) {
       (completions || []).map(item => item.pet_id)
     );
 
-    // Chỉ lấy Pet chưa nhận thưởng
+    // Lấy danh sách bài đã nộp của đúng lớp; không trao EXP nếu không xác minh được.
+    const { data: submissionData, error: submissionError } =
+      await supabaseClient.rpc('teacher_get_class_task_submissions', {
+        p_class_id: currentClass.id
+      });
+
+    if (submissionError || !submissionData?.success || !Array.isArray(submissionData.submissions)) {
+      console.error('Không xác minh được bài nộp:', submissionError || submissionData?.message);
+      toast('Không tải được trạng thái bài nộp. Chưa trao EXP.');
+      return;
+    }
+
+    const submittedPetIds = new Set(
+      submissionData.submissions
+        .filter(row => String(row.task_id) === String(taskId))
+        .map(row => String(row.pet_id))
+    );
+
+    // Chỉ lấy Pet đã nộp bài và chưa nhận EXP.
     const remainingPets = pets.filter(
       pet =>
         pet.dataset.id &&
+        submittedPetIds.has(String(pet.dataset.id)) &&
         !completedIds.has(pet.dataset.id)
     );
 
     if (!remainingPets.length) {
+      const submittedCount = [...submittedPetIds].length;
       toast(
-        'Tất cả học sinh đã hoàn thành nhiệm vụ này.'
+        submittedCount
+          ? 'Học sinh đã nộp bài đều đã nhận EXP nhiệm vụ này rồi.'
+          : 'Chưa có học sinh nào nộp bài cho nhiệm vụ này nên chưa trao EXP.'
       );
       return;
     }
@@ -3758,7 +3800,7 @@ async function renderTasks() {
             class="primary task-all-button"
             type="button"
             onclick="completeTaskForAll('${task.id}')">
-            ✓ Tất cả hoàn thành
+            ✓ Hoàn thành nhiệm vụ
           </button>
 
           <div class="task-students">
