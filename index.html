@@ -905,6 +905,73 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
  #studentPortal .student-section-heading{align-items:flex-start;flex-direction:column}
  #studentPortal .student-view-all{width:100%}
 }
+<style id="student-readable-contrast">
+/* High-contrast typography for student dashboard and task modal. */
+#studentPortal{color:#172033}
+#studentPortal :is(h1,h2,h3,h4,b,strong,label){color:#172033}
+#studentPortal :is(p,small,.student-muted){color:#475569}
+#studentPortal .student-nav button{color:#334155}
+#studentPortal .student-nav button.active{color:#5141d8}
+#studentPortal .student-pet-card{color:#172033;background:linear-gradient(145deg,#fff,#f3f5ff)}
+#studentPortal .student-pet-card :is(h3,b,strong){color:#172033}
+#studentPortal .student-pet-card :is(p,small){color:#475569}
+#studentTaskModal .student-workspace-dialog{background:#f8fafc;color:#172033}
+#studentTaskModal .student-workspace-modal-head{background:#fff}
+#studentTaskModal .student-workspace-modal-head :is(h2,p){color:#172033}
+#studentTaskModal .student-workspace-modal-head p{color:#526176}
+#studentTaskModal .student-workspace-modal-body{background:#f4f6fb;color:#172033}
+#studentTaskModal .student-task{background:#fff;border:1px solid #d7deea;border-radius:15px;padding:17px;box-shadow:0 5px 16px rgba(25,40,70,.06)}
+#studentTaskModal .student-task>b{display:block;color:#172033;font-size:15px;line-height:1.55;margin-bottom:8px}
+#studentTaskModal .student-task>b .student-badge{display:inline-block;background:#e7e9ff;color:#4338ca;font-size:12px;padding:5px 9px;border-radius:9px}
+#studentTaskModal .student-task p{color:#425168;font-size:13px;line-height:1.65;margin:8px 0}
+#studentTaskModal .student-task p b{color:#172033}
+#studentTaskModal .student-status{display:block;width:fit-content;margin:12px 0;padding:8px 11px;border-radius:9px;background:#fff5d9;color:#854d0e;font-size:12px;line-height:1.5}
+#studentTaskModal .student-submit-form{margin-top:14px;padding:14px;background:#f1f5f9;border:1px solid #dbe3ee;border-radius:12px;display:grid;gap:10px}
+#studentTaskModal .student-submit-form textarea{width:100%;min-height:100px;padding:12px;border:1px solid #b8c4d6;border-radius:10px;background:#fff;color:#172033;font:inherit;font-size:14px;line-height:1.6}
+#studentTaskModal .student-submit-form textarea::placeholder{color:#64748b}
+#studentTaskModal .student-submit-form label{color:#334155;font-size:13px;font-weight:750;line-height:1.5}
+#studentTaskModal .student-submit-form input[type=file]{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;font-size:13px}
+#studentTaskModal .student-submit-form button{border:0;border-radius:10px;background:#5b4be7;color:#fff;font-weight:800;padding:12px 16px;cursor:pointer}
+#studentTaskModal .student-submit-form button:hover{background:#4938d0}
+#studentTaskModal .student-submission-files{padding:12px;background:#eef6ff;border:1px solid #c8def8;border-radius:10px;color:#1e3a5f}
+#studentTaskModal .student-submission-files b{color:#1e3a5f;font-size:13px}
+#studentTaskModal .student-submission-files p{color:#334155}
+#studentTaskModal .student-submission-file{border:1px solid #b9d3f3;border-radius:8px;background:#fff;color:#1d4ed8;font-weight:750;padding:6px 9px;cursor:pointer}
+#studentTaskModal .student-delete-submission{border:1px solid #fecaca;border-radius:9px;background:#fff1f2;color:#b42332;font-weight:750;padding:9px 12px;margin-top:10px;cursor:pointer}
+#studentTaskModal .student-deadline-closed{background:#fff1f2;border:1px solid #fecaca;border-radius:10px;padding:11px;color:#b42332!important;font-weight:750}
+#studentTaskModal .student-empty{color:#475569;background:#fff;border:1px dashed #cbd5e1;border-radius:12px}
+body.dark-mode #studentPortal{color:#f1f5f9}
+body.dark-mode #studentPortal :is(h1,h2,h3,h4,b,strong,label){color:#f8fafc}
+body.dark-mode #studentPortal :is(p,small,.student-muted){color:#d1d9e6}
+body.dark-mode #studentPortal .student-nav button{color:#e2e8f0}
+body.dark-mode #studentPortal .student-nav button.active{color:#c4baff}
+body.dark-mode #studentPortal .student-pet-card{background:linear-gradient(145deg,#242a3a,#202536);border-color:#475168;color:#f8fafc}
+body.dark-mode #studentPortal .student-pet-card :is(h3,b,strong){color:#f8fafc}
+body.dark-mode #studentPortal .student-pet-card :is(p,small){color:#d1d9e6}
+body.dark-mode #studentTaskModal .student-workspace-dialog{background:#171c28;color:#f8fafc;border-color:#485268}
+body.dark-mode #studentTaskModal .student-workspace-modal-head{background:#202637;border-color:#485268}
+body.dark-mode #studentTaskModal .student-workspace-modal-head :is(h2,p){color:#f8fafc}
+body.dark-mode #studentTaskModal .student-workspace-modal-head p{color:#d1d9e6}
+body.dark-mode #studentTaskModal .student-workspace-modal-body{background:#171c28;color:#f8fafc}
+body.dark-mode #studentTaskModal .student-task{background:#252c3d;border-color:#485268;box-shadow:0 5px 18px #0003}
+body.dark-mode #studentTaskModal .student-task>b{color:#f8fafc}
+body.dark-mode #studentTaskModal .student-task>b .student-badge{background:#40396d;color:#e0dbff}
+body.dark-mode #studentTaskModal .student-task p{color:#dbe4f0}
+body.dark-mode #studentTaskModal .student-task p b{color:#fff}
+body.dark-mode #studentTaskModal .student-status{background:#49391d;color:#ffe3a3}
+body.dark-mode #studentTaskModal .student-submit-form{background:#1c2332;border-color:#485268}
+body.dark-mode #studentTaskModal .student-submit-form textarea{background:#111722;color:#f8fafc;border-color:#64748b}
+body.dark-mode #studentTaskModal .student-submit-form textarea::placeholder{color:#aab6c8}
+body.dark-mode #studentTaskModal .student-submit-form label{color:#e2e8f0}
+body.dark-mode #studentTaskModal .student-submit-form input[type=file]{background:#111722;color:#e2e8f0;border-color:#64748b}
+body.dark-mode #studentTaskModal .student-submission-files{background:#1d3048;border-color:#365779;color:#e0efff}
+body.dark-mode #studentTaskModal .student-submission-files b,body.dark-mode #studentTaskModal .student-submission-files p{color:#e0efff}
+body.dark-mode #studentTaskModal .student-submission-file{background:#233b58;color:#b9d9ff;border-color:#456b91}
+body.dark-mode #studentTaskModal .student-delete-submission{background:#44252e;color:#ffc6ce;border-color:#85414d}
+body.dark-mode #studentTaskModal .student-deadline-closed{background:#44252e;border-color:#85414d;color:#ffc6ce!important}
+body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0;border-color:#59657a}
+@media(max-width:760px){#studentTaskModal .student-workspace-modal-head{padding:14px}#studentTaskModal .student-task{padding:13px}#studentTaskModal .student-task>b{font-size:14px}}
+</style>
 </style>
 </head>
 <body>
