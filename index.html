@@ -818,6 +818,25 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
 @media(max-width:1100px){#studentPortal #studentPetList{max-height:1120px}}
 @media(max-width:760px){#studentPortal #studentPetList{max-height:960px}}
 </style>
+<style id="student-workspace-modal-fix">
+/* Student workspace dialogs live outside #studentPortal; style them globally. */
+#studentAllPetsModal,#studentTaskModal{position:fixed!important;inset:0!important;z-index:10030!important;background:rgba(9,12,24,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+#studentAllPetsModal.show,#studentTaskModal.show{display:flex!important}
+#studentAllPetsModal .student-workspace-dialog,#studentTaskModal .student-workspace-dialog{width:min(1240px,96vw);max-height:92vh;display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 90px #0005;overflow:hidden}
+#studentAllPetsModal .student-workspace-modal-head,#studentTaskModal .student-workspace-modal-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 22px;border-bottom:1px solid var(--line);flex:0 0 auto}
+#studentAllPetsModal .student-workspace-modal-head h2,#studentTaskModal .student-workspace-modal-head h2{margin:0;font-size:19px}
+#studentAllPetsModal .student-workspace-modal-head p,#studentTaskModal .student-workspace-modal-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+#studentAllPetsModal .student-workspace-close,#studentTaskModal .student-workspace-close{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,#f5f4fb);color:var(--text);font-size:25px;cursor:pointer}
+#studentAllPetsModal .student-workspace-modal-body,#studentTaskModal .student-workspace-modal-body{padding:17px;overflow:auto;min-height:0;flex:1}
+#studentAllPetsModal #studentPetList{max-height:none!important;overflow:visible!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+#studentTaskModal #studentTasks{display:block!important;margin:0;box-shadow:none;border:0;padding:0;background:transparent}
+#studentTaskModal #studentTasks>h2,#studentTaskModal #studentTasks>p{display:none}
+#studentTaskModal #studentTaskList{display:grid;gap:12px}
+#petModal{z-index:10080!important}
+@media(max-width:1100px){#studentAllPetsModal #studentPetList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#studentAllPetsModal,#studentTaskModal{padding:8px}#studentAllPetsModal .student-workspace-dialog,#studentTaskModal .student-workspace-dialog{width:100%;max-height:96vh;border-radius:15px}#studentAllPetsModal .student-workspace-modal-body,#studentTaskModal .student-workspace-modal-body{padding:10px}#studentAllPetsModal #studentPetList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){#studentAllPetsModal #studentPetList{grid-template-columns:minmax(0,1fr)}}
+</style>
 <style id="student-dashboard-refresh">
 /* Student portal: compact app shell with fixed left navigation. */
 #studentPortal{padding:0!important;overflow:auto!important;background:var(--bg)}
@@ -1157,7 +1176,6 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
       <button type="button" data-student-nav="studentTasks" onclick="studentScroll('studentTasks')">🎯 Nhiệm vụ</button>
       <button type="button" data-student-nav="studentRanking" onclick="studentScroll('studentRanking')">🏆 Xếp hạng</button>
       <button type="button" data-student-nav="studentProgress" onclick="studentScroll('studentProgress')">📊 Tiến độ lớp</button>
-      <button type="button" data-student-nav="studentMembers" onclick="studentScroll('studentMembers')">👥 Thành viên lớp</button>
       <div class="student-nav-bottom"><span>🐾 Học sinh</span><button type="button" onclick="studentLogout()">Đăng xuất ↗</button></div>
     </nav>
     <section class="student-section" id="studentHome"><h2>🏠 Trang chủ</h2><p>Tổng quan Pet và thành tích của lớp.</p><div class="student-overview-grid"><div class="student-kpi-grid"><div class="student-kpi"><small>🐾 Tổng Pet</small><strong id="studentPetCount">0</strong></div><div class="student-kpi"><small>⭐ Level cao nhất</small><strong id="studentTopLevel">0</strong></div><div class="student-kpi"><small>💚 Sức khỏe lớp</small><strong id="studentAverageHealth">0%</strong></div></div><div class="student-choice-card"><label for="studentRewardPet">🎁 Pet nhận EXP thưởng</label><select id="studentRewardPet"></select></div></div><div class="student-reward" id="studentRewardCard"><div class="student-reward-wheel" aria-label="Vòng quay phần thưởng EXP"><span class="reward-wheel-center">🎡</span><span class="reward-wheel-label reward-10">+10</span><span class="reward-wheel-label reward-20">+20</span><span class="reward-wheel-label reward-30">+30</span><span class="reward-wheel-label reward-50">+50</span></div><div class="student-reward-info"><h3>🎁 Vòng quay EXP miễn phí</h3><p id="studentRewardStatus">Mỗi học sinh được quay 1 lần mỗi ngày.</p><div class="reward-range"><b>Phần thưởng có thể nhận</b><span>+10 EXP</span><span>+20 EXP</span><span>+30 EXP</span><span>+50 EXP</span></div></div><button type="button" id="studentRewardButton" onclick="spinStudentReward()">QUAY NGAY</button></div><div class="student-pet-grid" id="studentSummary"></div></section>
@@ -1166,7 +1184,6 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
     <section class="student-section" id="studentTasks"><h2>🎯 NHIỆM VỤ</h2><p>Giáo viên sẽ xác nhận hoàn thành và trao EXP cho Pet.</p><div id="studentTaskList"></div></section>
     <section class="student-section" id="studentRanking"><h2>🏆 Xếp hạng</h2><p>Thứ hạng Pet theo Level và EXP.</p><div id="studentRankingList"></div></section>
     <section class="student-section" id="studentProgress"><h2>📊 Tiến độ lớp</h2><p id="studentProgressText"></p><div class="student-progress"><i id="studentProgressBar"></i></div></section>
-    <section class="student-section" id="studentMembers"><h2>👥 Thành viên lớp</h2><p>Danh sách học sinh trong lớp.</p><div id="studentMemberList"></div></section>
   </div>
 </div>
 <div class="student-workspace-modal" id="studentAllPetsModal" aria-hidden="true" onclick="if(event.target===this)closeStudentAllPetsModal()">
@@ -5104,7 +5121,7 @@ function openPetModal(pet) {
 function openStudentPetModal(item) {
   if (!item) return;
   if (petModal && petModal.parentElement !== document.body) document.body.appendChild(petModal);
-  if (petModal) petModal.style.zIndex = '10000';
+  if (petModal) petModal.style.zIndex = '10080';
   selectedPet = null;
   const level = Number(item.level || 1);
   const exp = Number(item.exp || 0);
