@@ -996,6 +996,34 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
 <style id="teacher-task-students-dialog">
 .task-item-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.task-item-actions .task-all-button{margin:0}.task-view-students{border:1px solid #dcd8ff;background:#f4f2ff;color:#5546d9;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer}.dark-mode .task-view-students{background:#302c4c;color:#d5d0ff;border-color:#514a78}.teacher-task-students-overlay{position:fixed;inset:0;z-index:10100;background:rgba(9,12,24,.68);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}.teacher-task-students-overlay.show{display:flex}.teacher-task-students-dialog{width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#202433);border:1px solid var(--line,#ddd);border-radius:20px;box-shadow:0 24px 90px #0005;overflow:hidden}.teacher-task-students-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line,#ddd)}.teacher-task-students-head h2{margin:0;font-size:18px}.teacher-task-students-head p{margin:5px 0 0;color:var(--muted,#777);font-size:12px}.teacher-task-students-close{width:40px;height:40px;border:1px solid var(--line,#ddd);border-radius:11px;background:var(--surface2,#f6f6fa);color:inherit;font-size:24px;cursor:pointer}.teacher-task-students-body{padding:16px 20px;overflow:auto;min-height:0}.teacher-task-students-body .task-students{display:grid;grid-template-columns:1fr;gap:8px;margin:0}.teacher-task-students-body .task-student{font-size:12px;padding:10px 12px}.teacher-task-students-body .task-student-name{flex:1}.teacher-task-students-body .task-student button{white-space:nowrap}@media(max-width:560px){.task-item-actions{flex-direction:column}.task-item-actions button{width:100%}.teacher-task-students-overlay{padding:8px}.teacher-task-students-dialog{width:100%;max-height:96vh}.teacher-task-students-body{padding:10px}.teacher-task-students-body .task-student{flex-wrap:wrap}}
 </style>
+<style>
+/* Mobile navigation drawer: keep teacher tools accessible on narrow screens */
+.mobile-menu-button{display:none}
+.mobile-menu-backdrop{display:none}
+@media(max-width:720px){
+  .top{position:relative;gap:10px;align-items:flex-start}
+  .mobile-menu-button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--purple);font-size:22px;cursor:pointer;box-shadow:0 4px 14px #6757f515}
+  .top .hello{flex:1;min-width:0}
+  .top-actions{gap:6px}
+  .top-actions .icon{width:38px;height:38px}
+  .sidebar{display:block;position:fixed;inset:0 auto 0 0;width:min(290px,84vw);height:100dvh;max-height:100dvh;padding:18px 14px 16px;overflow-y:auto;z-index:1002;transform:translateX(-105%);transition:transform .25s ease;box-shadow:12px 0 36px #15152b30;border-right:0}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .sidebar.collapsed{width:min(290px,84vw);padding-left:14px;padding-right:14px}
+  .sidebar.collapsed .logo{justify-content:flex-start;padding-left:10px;padding-right:10px}
+  .sidebar.collapsed .logo-label,.sidebar.collapsed .section,.sidebar.collapsed .nav button .nav-label,.sidebar.collapsed .profile-info{display:block}
+  .sidebar.collapsed .nav button{justify-content:flex-start;padding:12px}
+  .sidebar.collapsed .nav button .ico{width:20px;font-size:17px}
+  .sidebar.collapsed .profile{justify-content:flex-start;padding-left:8px;padding-right:8px}
+  .sidebar .sidebar-toggle{display:none}
+  .sidebar .profile{position:sticky;bottom:0;margin-top:18px;background:var(--surface,#fff)}
+  .mobile-menu-backdrop{display:block;position:fixed;inset:0;background:#10132280;opacity:0;visibility:hidden;z-index:1001;transition:opacity .2s ease,visibility .2s ease}
+  body.mobile-menu-open .mobile-menu-backdrop{opacity:1;visibility:visible}
+  body.mobile-menu-open{overflow:hidden}
+  .main{margin-left:0!important;padding:14px 12px 45px}
+}
+@media(max-width:420px){.top-actions .icon{width:34px;height:34px}.mobile-menu-button{width:38px;height:38px;flex-basis:38px}.hello h1{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.sidebar,.mobile-menu-backdrop{transition:none}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1019,8 +1047,10 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
   <div class="profile"><div class="avatar">👩‍🏫</div><div class="profile-info"><b id="profileName" style="font-size:12px;cursor:pointer" onclick="openProfileModal()" title="Đổi thông tin hồ sơ">Giáo viên</b><small id="profileSchool">Giáo viên chủ nhiệm</small><button class="logout" type="button" onclick="logout()">Đăng xuất</button></div></div>
 </aside>
 
+<div class="mobile-menu-backdrop" id="mobileMenuBackdrop" onclick="closeMobileTeacherMenu()" aria-hidden="true"></div>
 <main class="main" id="mainContent">
   <header class="top">
+    <button class="mobile-menu-button" type="button" onclick="toggleMobileTeacherMenu()" aria-label="Mở thanh chức năng" aria-expanded="false">☰</button>
     <div class="hello"><h1 id="welcomeTitle">Chào giáo viên! 👋</h1><p id="dateText">Hãy bắt đầu thêm học sinh và pet cho lớp học.</p><div class="classpet-slogan classpet-slogan-teacher">CHĂM PET MỖI NGÀY, BÉ HỌC HĂNG SAY</div><button class="dashboard-home type="button" onclick="showDashboard()">🏠 Tổng quan lớp học</button></div>
     <div class="top-actions"><select class="select" id="classSelect" onchange="switchClass(this.value)" aria-label="Chọn lớp đang quản lý"></select><button class="icon" id="themeToggle" type="button" onclick="toggleTheme()" title="Đổi giao diện">🌙</button><button class="icon" onclick="toast('Bạn có 1 cảnh báo mới')">🔔</button></div>
   </header>
@@ -1556,6 +1586,28 @@ if (dateText) {
   document.getElementById('heroClassCode').textContent = currentClass.code || '-----';
 }
 
+
+
+function toggleMobileTeacherMenu(){
+  const sidebar=document.querySelector('.sidebar');
+  const button=document.querySelector('.mobile-menu-button');
+  if(!sidebar)return;
+  const open=!sidebar.classList.contains('mobile-open');
+  sidebar.classList.toggle('mobile-open',open);
+  document.body.classList.toggle('mobile-menu-open',open);
+  if(button)button.setAttribute('aria-expanded',open?'true':'false');
+}
+function closeMobileTeacherMenu(){
+  const sidebar=document.querySelector('.sidebar');
+  const button=document.querySelector('.mobile-menu-button');
+  if(sidebar)sidebar.classList.remove('mobile-open');
+  document.body.classList.remove('mobile-menu-open');
+  if(button)button.setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',function(event){
+  if(event.target.closest('.sidebar .nav button'))closeMobileTeacherMenu();
+});
+document.addEventListener('keydown',function(event){if(event.key==='Escape')closeMobileTeacherMenu()});
 
 function toggleTeacherSidebar() {
   const sidebar = document.querySelector('.sidebar');
