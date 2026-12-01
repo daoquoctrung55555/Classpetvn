@@ -1038,6 +1038,11 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
 @media(max-width:760px){.classpet-map-relief{filter:saturate(1.02)}}
 @media(prefers-reduced-motion:reduce){.classpet-map-relief{filter:none}}
 </style>
+<style id="classpet-map-hide-annotations">
+/* Hide map region captions and world title; keep pet labels and map interactions */
+.classpet-map-world .map-biome-title,
+.classpet-map-world .map-world-sign{display:none!important}
+</style>
 </head>
 <body>
 <div class="app">
