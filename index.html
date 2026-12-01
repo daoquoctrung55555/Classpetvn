@@ -905,6 +905,25 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
  #studentPortal .student-section-heading{align-items:flex-start;flex-direction:column}
  #studentPortal .student-view-all{width:100%}
 }
+<style id="student-deadline-visibility">
+#studentTaskModal .student-deadline-info{display:grid;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid #cbd5e1;border-left:5px solid #5b4be7;border-radius:11px;background:#eef2ff;color:#24315b;line-height:1.5}
+#studentTaskModal .student-deadline-info b{font-size:12px;letter-spacing:.035em;color:#4338ca}
+#studentTaskModal .student-deadline-info span{font-size:13px;color:#334155}
+#studentTaskModal .student-deadline-info strong{font-size:13px;color:#3730a3}
+#studentTaskModal .student-deadline-info.is-expired{background:#fff1f2;border-color:#fecaca;border-left-color:#dc2626;color:#7f1d1d}
+#studentTaskModal .student-deadline-info.is-expired b,#studentTaskModal .student-deadline-info.is-expired strong{color:#b91c1c}
+#studentTaskModal .student-deadline-info.is-expired span{color:#991b1b}
+#studentTaskModal .student-deadline-info.no-deadline{background:#f1f5f9;border-left-color:#94a3b8}
+#studentTaskModal .student-deadline-info.no-deadline b,#studentTaskModal .student-deadline-info.no-deadline span{color:#475569}
+body.dark-mode #studentTaskModal .student-deadline-info{background:#292b4a;border-color:#55558a;border-left-color:#a5a0ff;color:#f0efff}
+body.dark-mode #studentTaskModal .student-deadline-info b,body.dark-mode #studentTaskModal .student-deadline-info strong{color:#d5d2ff}
+body.dark-mode #studentTaskModal .student-deadline-info span{color:#e1e5f5}
+body.dark-mode #studentTaskModal .student-deadline-info.is-expired{background:#44252e;border-color:#85414d;border-left-color:#f87171}
+body.dark-mode #studentTaskModal .student-deadline-info.is-expired b,body.dark-mode #studentTaskModal .student-deadline-info.is-expired strong{color:#ffc6ce}
+body.dark-mode #studentTaskModal .student-deadline-info.is-expired span{color:#ffe0e4}
+body.dark-mode #studentTaskModal .student-deadline-info.no-deadline{background:#252c3d;border-color:#59657a;border-left-color:#94a3b8}
+body.dark-mode #studentTaskModal .student-deadline-info.no-deadline b,body.dark-mode #studentTaskModal .student-deadline-info.no-deadline span{color:#dbe4f0}
+</style>
 <style id="student-readable-contrast">
 /* High-contrast typography for student dashboard and task modal. */
 #studentPortal{color:#172033}
@@ -5429,11 +5448,11 @@ function renderStudentTasks(tasks,account,classItem){
 const list=document.getElementById('studentTaskList');if(!list)return;
 list.innerHTML=tasks.length?tasks.map(task=>{
 const done=Array.isArray(task.completedPetIds)&&task.completedPetIds.includes(account.studentPetId),sub=task.submission;
-const due=task.dueDate?new Date(task.dueDate+'T23:59:59'):null,expired=Boolean(due&&Date.now()>due.getTime());
+const dueParts=task.dueDate?String(task.dueDate).split('-').map(Number):null,due=dueParts&&dueParts.length===3?new Date(dueParts[0],dueParts[1]-1,dueParts[2],23,59,59):null,expired=Boolean(due&&Date.now()>due.getTime()),remaining=due?Math.max(0,due.getTime()-Date.now()):0,remainingLabel=remaining>=86400000?Math.ceil(remaining/86400000)+' ngày':remaining>=3600000?Math.ceil(remaining/3600000)+' giờ':remaining>=60000?Math.ceil(remaining/60000)+' phút':'sắp hết hạn';
 const status=expired?'🔒 Đã quá hạn nộp bài':done?'🟢 Đã hoàn thành · +'+task.exp+' EXP':sub?(sub.status==='reviewed'?'👀 Giáo viên đã xem bài':'📨 Đã nộp · Có thể bổ sung'):'🟡 Chưa nộp bài';
 const files=[...(Array.isArray(sub?.files)?sub.files:[])];if(sub?.file_path&&!files.some(x=>x.file_path===sub.file_path))files.unshift({file_path:sub.file_path,file_name:sub.file_name||'Tệp đã nộp'});
 const fileLine=files.length?'<div class="student-submission-files"><b>📎 Tệp đã nộp ('+files.length+'):</b>'+files.map((f,i)=>'<p>'+ (i+1)+'. '+escapeHtml(f.file_name||'Tệp đính kèm')+' <button type="button" class="student-submission-file" onclick="openStudentSubmissionFile(\''+escapeHtml(f.file_path||'')+'\')">👁 Xem tệp</button></p>').join('')+'</div>':'';
-const dueLine=task.dueDate?'<p>⏰ Hạn nộp: '+escapeHtml(new Date(task.dueDate+'T00:00:00').toLocaleDateString('vi-VN'))+'</p>':'';
+const dueLine=task.dueDate?'<div class="student-deadline-info '+(expired?'is-expired':'is-open')+'"><b>'+(expired?'🔒 ĐÃ QUÁ HẠN':'⏰ HẠN NỘP BÀI')+'</b><span>Ngày '+escapeHtml(due.toLocaleDateString('vi-VN'))+' · 23:59</span><strong>'+(expired?'Đã hết thời gian nộp bài': 'Còn '+remainingLabel+' để nộp')+'</strong></div>':'<div class="student-deadline-info no-deadline"><b>⏰ Chưa đặt hạn nộp</b><span>Giáo viên chưa thiết lập thời hạn cho nhiệm vụ này.</span></div>';
 const form=expired?'<p class="student-deadline-closed">🔒 Đã quá hạn. Hệ thống không nhận bài nộp bổ sung.</p>':'<div class="student-submit-form"><textarea id="studentAnswer-'+task.id+'" rows="4" placeholder="Viết nội dung bổ sung (không làm mất nội dung đã nộp)..."></textarea><label>Chọn nhiều tệp để nộp/bổ sung (mỗi tệp tối đa 50 MB)</label><input id="studentFile-'+task.id+'" type="file" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" capture="environment"><button type="button" onclick="submitStudentTask(\''+task.id+'\')">📤 '+(sub?'Nộp bổ sung':'Nộp bài')+'</button></div>';
 return '<article class="student-task"><b>🎯 '+escapeHtml(task.title)+' <span class="student-badge">+'+task.exp+' EXP</span></b><p>'+escapeHtml(task.description||'Nhiệm vụ của lớp')+'</p>'+dueLine+(sub&&sub.answer_text?'<p><b>Nội dung đã nộp:</b><br>'+escapeHtml(sub.answer_text)+'</p>':'')+fileLine+'<span class="student-status">'+status+'</span>'+form+(sub?'<button type="button" class="student-delete-submission" data-delete-task="'+task.id+'">🗑️ Xóa bài đã nộp</button>':'')+'</article>';
 }).join(''):'<div class="student-empty">Chưa có nhiệm vụ.</div>';
