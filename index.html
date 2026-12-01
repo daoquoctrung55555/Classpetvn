@@ -746,6 +746,19 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
 .dark-mode #activitySection #activityList{scrollbar-color:#69618f transparent}
 .dark-mode #activitySection #activityList::-webkit-scrollbar-thumb{background:#69618f}
 </style>
+<style id="teacher-top-pets-scroll">
+#topPetsSection #rankList{
+ max-height:260px;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#b8b2f5 transparent;
+}
+#topPetsSection #rankList::-webkit-scrollbar{width:7px}
+#topPetsSection #rankList::-webkit-scrollbar-thumb{background:#b8b2f5;border-radius:8px}
+.dark-mode #topPetsSection #rankList{scrollbar-color:#69618f transparent}
+.dark-mode #topPetsSection #rankList::-webkit-scrollbar-thumb{background:#69618f}
+</style>
 <style id="classpet-tasks-page">
 /* Dedicated task workspace; preserve existing task controls and modal handlers. */
 .main:not(.classpet-tasks-mode) #tasksSection{display:none!important}
@@ -970,7 +983,7 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
   <div class="dashboard-panels classpet-achievement-rank">
     <section class="card"><div class="head"><div><h3>🏆 Thành tích & Badge</h3><p>Những cột mốc đáng nhớ của lớp</p></div></div><div class="achievement-list" id="achievementList"></div></section>
     <section class="card" id="topPetsSection">
-      <div class="head"><div><h3>🏆 Top Pet</h3><p>3 Pet có cấp độ cao nhất trong lớp</p></div></div>
+      <div class="head"><div><h3>🏆 Top Pet</h3><p>Top 3 nổi bật · Cuộn xuống để xem tất cả Pet</p></div></div>
       <div class="rank top-three" id="rankList"><p style="color:var(--muted);font-size:12px;text-align:center;padding:15px 0">Chưa có pet để xếp hạng.</p></div>
     </section>
   </div>
@@ -2976,7 +2989,7 @@ function getPetData() {
 
 function renderRankings() {
   const list = document.getElementById('rankList');
-  const pets = getPetData().sort((a, b) => b.level - a.level || b.exp - a.exp).slice(0, 3);
+  const pets = getPetData().sort((a, b) => b.level - a.level || b.exp - a.exp);
   if (!pets.length) {
     list.innerHTML = '<p style="color:var(--muted);font-size:12px;text-align:center;padding:15px 0">Chưa có pet để xếp hạng.</p>';
     return;
