@@ -732,6 +732,21 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
 }
 @media(max-width:450px){#studentsPetsSection .pet-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style id="classpet-tasks-page">
+/* Dedicated task workspace; preserve existing task controls and modal handlers. */
+.main:not(.classpet-tasks-mode) #tasksSection{display:none!important}
+.main.classpet-tasks-mode{max-width:none;width:100%;min-height:100vh;padding:14px 18px 18px;display:flex;flex-direction:column;overflow:auto}
+.main.classpet-tasks-mode>.top{flex:0 0 auto;margin:0 0 12px;min-height:42px}
+.main.classpet-tasks-mode>.top .hello{display:flex!important;align-items:center;margin:0}
+.main.classpet-tasks-mode>.top .hello h1,.main.classpet-tasks-mode>.top .hello p{display:none!important}
+.main.classpet-tasks-mode>.top .dashboard-home{display:inline-flex!important;margin:0!important;white-space:nowrap}
+.main.classpet-tasks-mode>.top .top-actions{margin-left:auto}
+.main.classpet-tasks-mode>:not(.top):not(#tasksSection){display:none!important}
+.main.classpet-tasks-mode #tasksSection{display:block!important;flex:1;min-height:0;margin:0;overflow:visible}
+.main.classpet-tasks-mode #tasksSection .task-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.main.classpet-tasks-mode #tasksSection .task-item{min-width:0}
+@media(max-width:800px){.main.classpet-tasks-mode #tasksSection .task-list{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -743,7 +758,7 @@ body.dark-mode .student-portal{background:linear-gradient(145deg,rgba(17,19,24,.
     <button onclick="classPetMapNavigateTo('studentsPetsSection',this)"><span class="ico">👥</span><span class="nav-label">Học sinh & Pet</span></button>
     <button id="classPetMapNavButton" onclick="openClassPetMap()"><span class="ico">🗺️</span><span class="nav-label">Thế giới Pet</span></button>
     <button id="classPetRaceNavButton" onclick="openClassPetRace()"><span class="ico">🏁</span><span class="nav-label">Đua Pet</span></button>
-    <button onclick="classPetMapNavigateTo('tasksSection',this)"><span class="ico">🎯</span><span class="nav-label">Nhiệm vụ</span></button>
+    <button id="classPetTasksNavButton" onclick="openClassPetTasks()"><span class="ico">🎯</span><span class="nav-label">Nhiệm vụ</span></button>
   </div>
   <div class="section">Phân tích</div>
   <div class="nav">
@@ -1285,7 +1300,10 @@ function showStatistics() {
 
 function showDashboard() {
   const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
-  main.classList.remove('statistics-only','classpet-map-mode','race-mode');if(map)map.hidden=true;const race=document.getElementById('classPetRaceSection');if(race)race.hidden=true;
+  main.classList.remove('statistics-only','classpet-map-mode','race-mode','classpet-tasks-mode');if(map)map.hidden=true;const race=document.getElementById('classPetRaceSection');if(race)race.hidden=true;
+  if(title&&main.dataset.tasksReturnTitle)title.textContent=main.dataset.tasksReturnTitle;
+  if(date&&main.dataset.tasksReturnDate)date.textContent=main.dataset.tasksReturnDate;
+  delete main.dataset.tasksReturnTitle;delete main.dataset.tasksReturnDate;
   const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
   if(title&&(main.dataset.mapReturnTitle||main.dataset.raceReturnTitle))title.textContent=main.dataset.mapReturnTitle||main.dataset.raceReturnTitle;
   if(date&&(main.dataset.mapReturnDate||main.dataset.raceReturnDate))date.textContent=main.dataset.mapReturnDate||main.dataset.raceReturnDate;
@@ -6023,15 +6041,32 @@ function startClassPetRace(){
 let classPetMapZoom=0.68,classPetMapX=0,classPetMapY=0,classPetMapDragging=null;
 const classPetMapZoneNames={tropical:'Rừng nhiệt đới',snow:'Vùng băng tuyết',desert:'Sa mạc',meadow:'Rừng ôn đới & đồng cỏ',ocean:'Đại dương',fantasy:'Đảo thần tiên'};
 function classPetMapNavigateTo(targetId,button,mode){
- const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
- // Leave the statistics-only view before navigating to another dashboard section.
- if(main?.classList.contains('classpet-map-mode')||main?.classList.contains('statistics-only')||main?.classList.contains('race-mode'))showDashboard();
+ const main=document.getElementById('mainContent');
+ if(main?.classList.contains('classpet-map-mode')||main?.classList.contains('statistics-only')||main?.classList.contains('race-mode')||main?.classList.contains('classpet-tasks-mode'))showDashboard();
  if(mode==='statistics'){showStatistics();return;}
+ if(targetId==='tasksSection'){openClassPetTasks();return;}
  const target=document.getElementById(targetId);
  if(!target){if(targetId==='settingsSection'&&typeof openSettings==='function')openSettings();return;}
  document.querySelectorAll('.nav button').forEach(item=>item.classList.remove('active'));
  if(button)button.classList.add('active');
  requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}));
+}
+function openClassPetTasks(){
+ const main=document.getElementById('mainContent'),section=document.getElementById('tasksSection');
+ if(!main||!section)return;
+ if(!main.classList.contains('classpet-tasks-mode')){
+  main.dataset.tasksReturnTitle=document.getElementById('welcomeTitle')?.textContent||'';
+  main.dataset.tasksReturnDate=document.getElementById('dateText')?.textContent||'';
+ }
+ main.classList.remove('classpet-map-mode','race-mode','statistics-only');
+ main.classList.add('classpet-tasks-mode');
+ const map=document.getElementById('classPetMapSection');if(map)map.hidden=true;
+ const race=document.getElementById('classPetRaceSection');if(race)race.hidden=true;
+ document.querySelectorAll('.nav button').forEach(button=>button.classList.remove('active'));
+ document.getElementById('classPetTasksNavButton')?.classList.add('active');
+ const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
+ if(title)title.textContent='Nhiệm vụ 🎯';
+ if(date)date.textContent='Quản lý nhiệm vụ và EXP thưởng cho học sinh trong lớp.';
 }
 function openClassPetMap(){
  const section=document.getElementById('classPetMapSection'),main=document.getElementById('mainContent');if(!section||!main)return;
