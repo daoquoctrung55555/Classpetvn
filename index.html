@@ -3991,20 +3991,40 @@ document.getElementById('taskForm').addEventListener('submit', async event => {
   }
 });
 
-document.getElementById('profileForm').addEventListener('submit', event => {
+document.getElementById('profileForm').addEventListener('submit', async event => {
   event.preventDefault();
-  const accounts = getAccounts();
-  const account = accounts.find(item => item.username === currentAccount.username);
-  if (!account) return;
-  account.name = document.getElementById('editTeacherName').value.trim();
-  account.schoolName = document.getElementById('editSchoolName').value.trim();
-  account.className = document.getElementById('editClassName').value.trim();
-  account.role = document.getElementById('editRoleName').value.trim();
-  if (!account.name || !account.schoolName || !account.className || !account.role) return;
-  saveAccounts(accounts);
-  applyAccount(account);
-  closeProfileModal();
-  toast('Đã cập nhật thông tin hồ sơ.');
+  if (!currentAccount) return;
+
+  const name = document.getElementById('editTeacherName').value.trim();
+  const schoolName = document.getElementById('editSchoolName').value.trim();
+  const className = document.getElementById('editClassName').value.trim();
+  const role = document.getElementById('editRoleName').value.trim();
+  if (!name || !schoolName || !className || !role) {
+    toast('Vui lòng nhập đầy đủ thông tin hồ sơ.');
+    return;
+  }
+
+  try {
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user) throw userError || new Error('Phiên đăng nhập đã hết.');
+
+    const { error } = await supabaseClient
+      .from('teacher_profiles')
+      .update({ full_name: name, school_name: schoolName, class_name: className })
+      .eq('id', user.id);
+    if (error) throw error;
+
+    currentAccount.name = name;
+    currentAccount.schoolName = schoolName;
+    currentAccount.className = className;
+    currentAccount.role = role;
+    closeProfileModal();
+    await applyAccount(currentAccount);
+    toast('Đã cập nhật hồ sơ giáo viên trên Supabase.');
+  } catch (error) {
+    console.error('Lỗi cập nhật hồ sơ giáo viên:', error);
+    toast('Không thể cập nhật hồ sơ: ' + (error.message || 'Lỗi không xác định'));
+  }
 });
 
 document.getElementById('addForm').addEventListener('submit', async event => {
