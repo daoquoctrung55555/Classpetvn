@@ -6433,7 +6433,8 @@ function renderClassPetRace(){
 let classPetRaceSoundEnabled=true,classPetRaceAudio=null,classPetRaceSoundTimer=null,classPetRaceSoundStep=0;
 function classPetRaceAudioContext(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!classPetRaceAudio)classPetRaceAudio=new AC();if(classPetRaceAudio.state==='suspended')classPetRaceAudio.resume();return classPetRaceAudio;}catch(e){return null;}}
 function classPetRaceTone(freq,duration,volume,type='sine',delay=0){const ctx=classPetRaceAudioContext();if(!ctx||!classPetRaceSoundEnabled)return;const now=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.04);}
-function classPetRaceStartTension(){classPetRaceStopTension();if(!classPetRaceSoundEnabled)return;classPetRaceAudioContext();classPetRaceSoundStep=0;const notes=[196,246.94,293.66,246.94,220,277.18,329.63,277.18,174.61,220,261.63,220,196,246.94,293.66,349.23];classPetRaceSoundTimer=window.setInterval(()=>{if(!classPetRaceSoundEnabled||!classPetRaceRunning)return;const step=classPetRaceSoundStep++,n=notes[step%notes.length],accent=step%4===0;classPetRaceTone(n,.13,accent?.085:.06,'square');classPetRaceTone(n*2,.085,.035,'triangle',.025);classPetRaceTone(n/2,.16,accent?.11:.065,'sawtooth',.015);if(step%2===0)classPetRaceTone(82.41,.12,.12,'sawtooth',.04);if(step%4===2)classPetRaceTone(110,.09,.09,'triangle',.08);},165);}
+function classPetRaceDrum(freqStart,freqEnd,duration,volume){const ctx=classPetRaceAudioContext();if(!ctx||!classPetRaceSoundEnabled)return;const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freqStart,now);osc.frequency.exponentialRampToValueAtTime(Math.max(25,freqEnd),now+duration);gain.gain.setValueAtTime(Math.max(.0001,volume),now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.02);}
+function classPetRaceStartTension(){classPetRaceStopTension();if(!classPetRaceSoundEnabled)return;classPetRaceAudioContext();classPetRaceSoundStep=0;const notes=[392,493.88,587.33,493.88,440,554.37,659.25,554.37,349.23,440,523.25,440,392,493.88,587.33,698.46,783.99,698.46,587.33,493.88,523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25,493.88,440,392,440];const tick=()=>{if(!classPetRaceSoundEnabled||!classPetRaceRunning){classPetRaceStopTension();return;}const step=classPetRaceSoundStep++,beat=step%8,n=notes[step%notes.length];classPetRaceTone(n,.17,beat===0?.075:.052,'square');classPetRaceTone(n*2,.105,.018,'triangle',.018);if(step%2===0)classPetRaceTone([98,82.41,73.42,87.31][Math.floor(step/8)%4],.19,.085,'triangle',.015);if(step%4===0)classPetRaceDrum(125,42,.16,.22);if(beat===2||beat===6)classPetRaceTone(185,.10,.045,'triangle',.01);if(step%2===1){classPetRaceTone(2600,.035,.012,'square');}};tick();classPetRaceSoundTimer=window.setInterval(tick,60/146/2*1000);}
 function classPetRaceStopTension(){if(classPetRaceSoundTimer){clearInterval(classPetRaceSoundTimer);classPetRaceSoundTimer=null;}}
 function classPetRaceVictorySound(){classPetRaceStopTension();if(!classPetRaceSoundEnabled)return;[523.25,659.25,783.99,1046.5,1318.5].forEach((n,i)=>{classPetRaceTone(n,.62,.11,'triangle',i*.14);classPetRaceTone(n*1.5,.42,.035,'sine',i*.14+.04);});}
 function toggleClassPetRaceSound(){classPetRaceSoundEnabled=!classPetRaceSoundEnabled;const b=document.getElementById('classPetRaceSoundToggle');if(b){b.textContent=classPetRaceSoundEnabled?'🔊 Âm thanh':'🔇 Tắt âm';b.setAttribute('aria-pressed',String(classPetRaceSoundEnabled));}if(classPetRaceSoundEnabled){classPetRaceAudioContext();if(classPetRaceRunning)classPetRaceStartTension();}else classPetRaceStopTension();}
@@ -6443,12 +6444,13 @@ function startClassPetRace(){
  classPetRaceRunning=true;const start=document.getElementById('classPetRaceStart'),status=document.getElementById('classPetRaceCountdown'),result=document.getElementById('classPetRaceResult');
  start.disabled=true;start.textContent='🏃 ĐANG ĐUA...';result.classList.remove('show');result.textContent='';classPetRaceStartTension();
  document.querySelector('.classpet-race-leaderboard')?.classList.add('is-hidden');
- const winnerIndex=Math.floor(Math.random()*runners.length),winner=runners[winnerIndex];
- // Không đặt thời hạn: từng Pet tự cán đích, trò chơi chỉ kết thúc khi tất cả đã về đích.
- const order=classPetRaceParticipants.map((item,index)=>({item,index,duration:8500+Math.random()*11500})).sort((a,b)=>a.duration-b.duration);
- order.forEach((entry,rank)=>{entry.rank=rank;});
- const finishTimes=new Array(runners.length);order.forEach(entry=>finishTimes[entry.index]=entry.duration);
- finishTimes[winnerIndex]=Math.min(finishTimes[winnerIndex],7800+Math.random()*1800);
+ /* Người về nhất phải là Pet đang đứng hạng 1 trên BXH lớp (Lv. cao hơn, EXP cao hơn). */
+ const classRanking=typeof getPetData==='function'?getPetData().sort((a,b)=>b.level-a.level||b.exp-a.exp):[];
+ const topPetId=classRanking[0]?.id;
+ let winnerIndex=classPetRaceParticipants.findIndex(item=>String(item.card?.dataset.id||'')===String(topPetId||''));
+ if(winnerIndex<0)winnerIndex=0;
+ // Bảo đảm Pet hạng 1 cán đích trước; các Pet còn lại có thời gian ngẫu nhiên nhưng luôn lâu hơn.
+ const finishTimes=classPetRaceParticipants.map((_,index)=>index===winnerIndex?6800+Math.random()*700:9500+Math.random()*8500);
  const finished=[],durations=finishTimes.slice(),raceAnimations=new Array(runners.length);let finishedCount=0,firstFinishBoosted=false;
  function boostRemainingPets(){
   if(firstFinishBoosted)return;firstFinishBoosted=true;
