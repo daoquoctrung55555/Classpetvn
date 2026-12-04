@@ -1441,7 +1441,6 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
   
 <script>
 const modal = document.getElementById('modal');
-const sessionKey = 'classpet-session';
 let storageKey = 'classpet-health';
 let studentsKey = 'classpet-students';
 let activityKey = 'classpet-activity';
@@ -1505,19 +1504,6 @@ function saveAccounts(accounts) {
 function usernameExists(username) {
   const normalized = username.toLowerCase();
   return getAccounts().some(account => account.username.toLowerCase() === normalized);
-}
-
-function getCurrentAccount() {
-  const username = sessionStorage.getItem(sessionKey);
-  if (!username) return null;
-  const normalizedUsername = String(username).trim().toLowerCase();
-  return getAccounts().find(account =>
-    String(account.username || '').trim().toLowerCase() === normalizedUsername
-  ) || null;
-}
-
-function isLoggedIn() {
-  return Boolean(getCurrentAccount());
 }
 
 async function applyAccount(account) {
@@ -2465,7 +2451,7 @@ async function logout() {
     const { error } = await supabaseClient.auth.signOut();
     if (error) console.error('Lỗi đăng xuất Supabase:', error);
   } finally {
-    sessionStorage.removeItem(sessionKey);
+    
     currentAccount = null;
     currentClass = null;
     document.getElementById('authScreen').classList.remove('hidden');
@@ -6082,7 +6068,7 @@ document.getElementById('loginForm').addEventListener('submit', async event => {
         role: 'Giáo viên chủ nhiệm'
       };
 
-      sessionStorage.setItem(sessionKey, username);
+      
       applyAccount(account);
 
       document.getElementById('authScreen').classList.add('hidden');
@@ -6134,7 +6120,7 @@ document.getElementById('loginForm').addEventListener('submit', async event => {
       role: 'Giáo viên chủ nhiệm'
     };
 
-    sessionStorage.setItem(sessionKey, user.email);
+    
 
 // Tải Settings của giáo viên từ Supabase trước
 await loadSettingsFromSupabase();
@@ -6291,7 +6277,7 @@ async function restoreTeacherSession() {
 
     const user = data?.session?.user;
     if (!user) {
-      sessionStorage.removeItem(sessionKey);
+      
       return;
     }
 
@@ -6313,11 +6299,11 @@ async function restoreTeacherSession() {
 
     await loadSettingsFromSupabase();
     await applyAccount(account);
-    sessionStorage.setItem(sessionKey, account.username);
+    
     document.getElementById('authScreen')?.classList.add('hidden');
   } catch (error) {
     console.error('Không thể khôi phục phiên Supabase:', error);
-    sessionStorage.removeItem(sessionKey);
+    
     document.getElementById('authScreen')?.classList.remove('hidden');
   }
 }
