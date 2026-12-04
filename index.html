@@ -1332,7 +1332,7 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
         <section class="settings-panel" data-settings-panel="exp"><h3>⭐ Hệ thống EXP & Level</h3><p>Điều chỉnh phần thưởng và quy tắc lên cấp cho toàn bộ lớp hiện tại.</p><div class="exp-rules"><div class="exp-rule">Lv.1 → 2<strong>100 EXP</strong></div><div class="exp-rule">Lv.2 → 3<strong>200 EXP</strong></div><div class="exp-rule">Lv.3 → 4<strong>300 EXP</strong></div></div><div class="settings-form-grid"><div class="setting-field"><label>EXP mỗi lần cho ăn</label><input id="settingsFeedExp" type="number" min="0" max="1000" value="5"></div><div class="setting-field"><label>EXP mặc định nhiệm vụ</label><input id="settingsTaskExp" type="number" min="1" max="1000" value="20"></div><div class="setting-field"><label>EXP cần lên cấp cơ bản</label><input id="settingsLevelBaseExp" type="number" min="1" max="10000" value="100"></div><div class="setting-field"><label>Hệ số EXP theo Level</label><input id="settingsLevelMultiplier" type="number" min="0.1" max="100" step="0.1" value="1"></div></div><div class="settings-note">Công thức: EXP lên cấp = EXP cơ bản × Level × hệ số. Ví dụ: 100 × Lv.2 × 1 = 200 EXP.</div><label class="setting-check"><input id="settingsShowExp" type="checkbox" checked> Hiển thị EXP trên thẻ Pet</label><label class="setting-check"><input id="settingsLevelNotice" type="checkbox" checked> Thông báo khi Pet lên Level hoặc tiến hóa</label><button class="primary" type="button" onclick="saveSettingsExp()">💾 Lưu cài đặt EXP</button></section>
         <section class="settings-panel" data-settings-panel="notifications"><h3>🔔 Thông báo</h3><p>Chọn các cảnh báo quan trọng dành cho giáo viên.</p><label class="setting-check"><input id="noticeDeath" type="checkbox" checked> Pet sắp chết hoặc đã chết</label><label class="setting-check"><input id="noticeHungry" type="checkbox" checked> Pet bị bỏ đói</label><label class="setting-check"><input id="noticeLevel" type="checkbox" checked> Pet lên Level / tiến hóa</label><label class="setting-check"><input id="noticeBrowser" type="checkbox"> Thông báo trên trình duyệt</label><button class="primary" type="button" onclick="saveSettingsNotifications()">Lưu thông báo</button></section>
         <section class="settings-panel" data-settings-panel="appearance"><h3>🎨 Giao diện</h3><p>Cá nhân hóa trải nghiệm sử dụng ClassPet.</p><div class="setting-field"><label>Chế độ hiển thị</label><select id="settingsTheme"><option value="light">☀️ Sáng</option><option value="dark">🌙 Tối</option></select></div><label class="setting-check"><input id="settingsAnimation" type="checkbox" checked> Hiệu ứng Pet và hiệu ứng lên Level</label><label class="setting-check"><input id="settingsSound" type="checkbox" checked> Âm thanh giao diện và Pet</label><button class="primary" type="button" onclick="saveSettingsAppearance()">Áp dụng giao diện</button></section>
-        <section class="settings-panel" data-settings-panel="data"><h3>💾 Dữ liệu & sao lưu</h3><p>Dữ liệu lớp học được lưu trên Supabase và đồng bộ qua tài khoản của bạn. Hãy xuất bản sao lưu định kỳ để bảo vệ dữ liệu.</p><div class="settings-note" id="backupStatus">Nguồn lưu trữ chính: Supabase. Trình duyệt chỉ lưu một số dữ liệu đệm và tùy chọn giao diện; không xóa dữ liệu trang web khi chưa có bản sao lưu.</div><div class="backup-actions"><button type="button" onclick="exportBackup()">📥 Xuất dữ liệu</button><button type="button" onclick="document.getElementById('backupFile').click()">📤 Nhập dữ liệu</button><button class="danger" type="button" onclick="clearClassData()">🗑️ Xóa dữ liệu lớp</button></div><input id="backupFile" type="file" accept="application/json" hidden onchange="importBackup(event)"><div class="settings-note">⚠️ Dữ liệu nhập sẽ thay thế danh sách Pet và lịch sử hiện tại của tài khoản.</div></section>
+        <section class="settings-panel" data-settings-panel="data"><h3>💾 Dữ liệu & sao lưu</h3><p>Dữ liệu lớp học được lưu trên Supabase và đồng bộ qua tài khoản của bạn. Hãy xuất bản sao lưu định kỳ để bảo vệ dữ liệu.</p><div class="settings-note" id="backupStatus">Nguồn lưu trữ chính: Supabase. Trình duyệt chỉ lưu một số dữ liệu đệm và tùy chọn giao diện; không xóa dữ liệu trang web khi chưa có bản sao lưu.</div><div class="backup-actions"><button type="button" onclick="exportBackup()">📥 Xuất dữ liệu</button><button class="danger" type="button" onclick="clearClassData()">🗑️ Xóa dữ liệu lớp</button></div><div class="settings-note">ℹ️ Hiện tại hệ thống hỗ trợ xuất bản sao lưu từ Supabase. Chức năng khôi phục bản sao lưu sẽ được bổ sung sau khi hoàn thiện quy trình nhập dữ liệu an toàn.</div></section>
       </div>
     </div>
   </div>
@@ -2414,7 +2414,7 @@ async function exportBackup() {
     if (button) { button.disabled = false; button.textContent = button.dataset.originalText || 'Sao lưu'; }
   }
 }
-function importBackup(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const data = JSON.parse(reader.result); if (!Array.isArray(data.students)) throw new Error(); localStorage.setItem(studentsKey, JSON.stringify(data.students)); localStorage.setItem(activityKey, JSON.stringify(Array.isArray(data.activities) ? data.activities : [])); if (data.settings) saveSettings({ ...defaultSettings, ...data.settings }); applyAccount(currentAccount); toast('Đã nhập dữ liệu sao lưu.'); } catch (error) { toast('Tệp sao lưu không hợp lệ.'); } event.target.value = ''; }; reader.readAsText(file); }
+
 async function clearClassData() {
   if (!currentClass?.id) {
     toast('Không xác định được lớp hiện tại.');
@@ -2694,20 +2694,6 @@ function openModal() {
 function closeModal() { modal.classList.remove('show'); }
 function openAddModal() { addModal.classList.add('show'); }
 function closeAddModal() { addModal.classList.remove('show'); document.getElementById('addForm').reset(); document.getElementById('petEmoji').value = '🐱'; }
-function saveStudents() {
-  localStorage.setItem(studentsKey, JSON.stringify([...document.querySelectorAll('.pet')].map(pet => ({
-    id: pet.dataset.id,
-    student: pet.querySelector('h4').textContent,
-    pet: pet.querySelector('.meta span').textContent.split(' · ')[0],
-    emoji: pet.querySelector('.pet-face').textContent,
-    health: parseInt(pet.querySelector('.meta b').textContent, 10),
-    level: parseInt(pet.dataset.level || '1', 10),
-    exp: parseInt(pet.dataset.exp || '0', 10),
-    lastFedAt: Number(pet.dataset.lastFedAt || Date.now()),
-    dead: pet.dataset.dead === 'true'
-  }))));
-}
-
 function addStudentWithoutPetCard(student) {
   const card = document.createElement('article');
 
@@ -5626,20 +5612,14 @@ try{
 function renderStudentPortal(classItem, account, suppliedPets = null, suppliedTasks = null) {
   window.studentClassItem = classItem; window.studentAccount = account;
   const username = account.username.toLowerCase();
-  const studentKey = 'classpet-students-' + username + '-' + classItem.id;
-  const taskStorageKey = 'classpet-tasks-' + username + '-' + classItem.id;
   let pets = [], tasks = [];
   try {
     pets = Array.isArray(suppliedPets)
       ? suppliedPets
-      : (Array.isArray(window.studentPortalPets)
-          ? window.studentPortalPets
-          : JSON.parse(localStorage.getItem(studentKey) || '[]'));
+      : (Array.isArray(window.studentPortalPets) ? window.studentPortalPets : []);
     tasks = Array.isArray(suppliedTasks)
       ? suppliedTasks
-      : (Array.isArray(window.studentPortalTasks)
-          ? window.studentPortalTasks
-          : JSON.parse(localStorage.getItem(taskStorageKey) || '[]'));
+      : (Array.isArray(window.studentPortalTasks) ? window.studentPortalTasks : []);
     const isMyPet = pet => account.studentPetId
       ? String(pet.id) === String(account.studentPetId)
       : String(pet.student || '').trim().toLowerCase() === String(account.studentName || '').trim().toLowerCase()
@@ -5763,7 +5743,7 @@ function setupStudentMapControls(){
 function renderStudentClassPetMap(){
  const host=document.getElementById('studentMapWorldHost');if(!host)return;
  let world=host.querySelector('.classpet-map-world');
- if(!world){const source=document.getElementById('classPetMapWorld');if(!source)return;world=source.cloneNode(true);world.id='studentMapWorld';world.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));world.id='studentMapWorld';world.querySelectorAll('.map-pet-marker').forEach(node=>node.remove());host.appendChild(world);}
+ if(!world){const source=document.getElementById('classPetMapWorld');if(!source)return;world=source.cloneNode(true);world.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));world.id='studentMapWorld';world.querySelectorAll('.map-pet-marker').forEach(node=>node.remove());host.appendChild(world);}
  world.querySelectorAll('.map-pet-marker').forEach(marker=>{marker.getAnimations().forEach(animation=>animation.cancel());marker.remove();});
  const pets=Array.isArray(window.studentPortalPets)?window.studentPortalPets:[];
  const empty=document.getElementById('studentMapEmpty');if(empty)empty.hidden=pets.length>0;
