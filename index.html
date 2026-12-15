@@ -2279,7 +2279,6 @@ function closeSettings() {
   if(modal){modal.classList.remove('show');modal.style.removeProperty('display');modal.style.removeProperty('position');modal.style.removeProperty('inset');modal.style.removeProperty('z-index');modal.style.removeProperty('visibility');modal.style.removeProperty('opacity');modal.style.removeProperty('pointer-events');}
   document.body.classList.remove('settings-modal-open');
 }
-function closeSettings() { settingsModal.classList.remove('show'); }
 function settingsValue(key) { const el = getSettingsElement(key); return el.type === 'checkbox' ? el.checked : Number(el.value); }
 async function saveSettingsAccount() {
   if (!currentAccount) return;
@@ -6381,6 +6380,9 @@ async function restoreTeacherSession() {
 }
 
 restoreTeacherSession();
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.getElementById('settingsModal')?.classList.contains('show')) closeSettings();
+});
 window.addEventListener('click', event => {
   if (event.target === modal) closeModal();
   if (event.target === profileModal) closeProfileModal();
