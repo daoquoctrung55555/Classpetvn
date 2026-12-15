@@ -1052,6 +1052,14 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
 #settingsModal>.settings-modal{position:relative!important;z-index:1!important;max-height:92dvh!important;overflow:auto!important;overscroll-behavior:contain}
 body.settings-modal-open{overflow:hidden!important}
 </style>
+
+<style id="classpet-settings-standalone-window-fix">
+#settingsModal{position:fixed!important;inset:0!important;z-index:2147483600!important;display:none;align-items:center!important;justify-content:center!important;background:rgba(12,15,30,.72)!important;padding:18px!important;box-sizing:border-box!important}
+#settingsModal.show{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#settingsModal>.settings-modal{position:relative!important;display:block!important;z-index:1!important;width:min(1200px,96vw)!important;max-width:96vw!important;max-height:92dvh!important;min-height:0!important;overflow:auto!important;margin:auto!important;flex:0 1 auto!important}
+body.settings-modal-open{overflow:hidden!important}
+@media(max-width:700px){#settingsModal>.settings-modal{width:96vw!important;max-height:94dvh!important;padding:16px!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2235,7 +2243,42 @@ function playAnimalSound(emoji) {
   (sounds[emoji] || [440, 660]).forEach((frequency, index) => playTone(frequency, .13, 'triangle', .035, index * .1));
 }
 function getSettingsElement(key) { return document.getElementById('settings' + key.charAt(0).toUpperCase() + key.slice(1)) || document.getElementById(key); }
-function openSettings() { if (!currentAccount) return; const s = getSettings(); document.getElementById('settingsTeacherName').value = currentAccount.name; document.getElementById('settingsUsername').value = currentAccount.username; document.getElementById('settingsSchoolName').value = currentAccount.schoolName; document.getElementById('settingsRoleName').value = currentAccount.role || 'Giáo viên chủ nhiệm'; document.getElementById('settingsClassName').value = currentClass.name; document.getElementById('settingsHomeroom').value = currentAccount.name; Object.keys(s).forEach(key => { const el = getSettingsElement(key); if (el) el.type === 'checkbox' ? el.checked = s[key] : el.value = s[key]; }); document.getElementById('settingsFeedExpPet').value = s.feedExp; document.getElementById('settingsTheme').value = document.body.classList.contains('dark-mode') ? 'dark' : 'light'; document.getElementById('settingsSound').checked = s.sound !== false; settingsModal.classList.add('show'); }
+function openSettings() {
+  const modal=document.getElementById('settingsModal');
+  if(!modal){console.error('Không tìm thấy cửa sổ settingsModal');return;}
+  // Show the standalone settings window first, independently of dashboard/map state.
+  modal.classList.add('show');
+  modal.style.setProperty('display','flex','important');
+  modal.style.setProperty('position','fixed','important');
+  modal.style.setProperty('inset','0','important');
+  modal.style.setProperty('z-index','2147483600','important');
+  modal.style.setProperty('visibility','visible','important');
+  modal.style.setProperty('opacity','1','important');
+  modal.style.setProperty('pointer-events','auto','important');
+  document.body.classList.add('settings-modal-open');
+  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.value=value??'';};
+  const check=(id,value)=>{const el=document.getElementById(id);if(el)el.checked=!!value;};
+  try{
+    const account=typeof currentAccount!=='undefined'&&currentAccount?currentAccount:{};
+    const cls=typeof currentClass!=='undefined'&&currentClass?currentClass:{};
+    put('settingsTeacherName',account.name);
+    put('settingsUsername',account.username);
+    put('settingsSchoolName',account.schoolName);
+    put('settingsRoleName',account.role||'Giáo viên chủ nhiệm');
+    put('settingsClassName',cls.name);
+    put('settingsHomeroom',account.name);
+    const settings=typeof getSettings==='function'?getSettings():{};
+    Object.keys(settings||{}).forEach(key=>{const el=typeof getSettingsElement==='function'?getSettingsElement(key):null;if(el){if(el.type==='checkbox')el.checked=!!settings[key];else el.value=settings[key]??'';}});
+    if(settings.feedExp!==undefined)put('settingsFeedExpPet',settings.feedExp);
+    put('settingsTheme',document.body.classList.contains('dark-mode')?'dark':'light');
+    check('settingsSound',settings.sound!==false);
+  }catch(error){console.error('Không thể nạp một phần dữ liệu cài đặt:',error);}
+}
+function closeSettings() {
+  const modal=document.getElementById('settingsModal');
+  if(modal){modal.classList.remove('show');modal.style.removeProperty('display');modal.style.removeProperty('position');modal.style.removeProperty('inset');modal.style.removeProperty('z-index');modal.style.removeProperty('visibility');modal.style.removeProperty('opacity');modal.style.removeProperty('pointer-events');}
+  document.body.classList.remove('settings-modal-open');
+}
 function closeSettings() { settingsModal.classList.remove('show'); }
 function settingsValue(key) { const el = getSettingsElement(key); return el.type === 'checkbox' ? el.checked : Number(el.value); }
 async function saveSettingsAccount() {
