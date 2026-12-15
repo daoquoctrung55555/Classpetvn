@@ -1878,7 +1878,8 @@ function deleteCurrentClass() {
 
 document.getElementById('classForm').addEventListener('submit', async event => {
   event.preventDefault();
-
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
   const name = document.getElementById('newClassName').value.trim();
   const year = document.getElementById('newClassYear').value.trim();
 
@@ -1886,117 +1887,98 @@ document.getElementById('classForm').addEventListener('submit', async event => {
     toast('Vui lòng nhập tên lớp.');
     return;
   }
-
-  // Lấy giáo viên đang đăng nhập thật từ Supabase
-  const { data: { user }, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError || !user) {
-    toast('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.');
-    return;
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = 'Đang tạo lớp...';
   }
 
-  // Tạo mã lớp 5 ký tự
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  try {
+    const { data: authData, error: userError } = await supabaseClient.auth.getUser();
+    const user = authData?.user;
+    if (userError || !user) throw new Error('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.');
 
-  function generateClassCode() {
-    let code = '';
-    for (let i = 0; i < 5; i++) {
-      code += chars[Math.floor(Math.random() * chars.length)];
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let classCode = '';
+    let uniqueCodeFound = false;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      classCode = Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      const { data: existingClass, error: lookupError } = await supabaseClient
+        .from('classes').select('id').eq('class_code', classCode).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!existingClass) {
+        uniqueCodeFound = true;
+        break;
+      }
     }
-    return code;
-  }
+    if (!uniqueCodeFound) throw new Error('Không tạo được mã lớp duy nhất. Vui lòng thử lại.');
 
-  let classCode = generateClassCode();
-
-  // Kiểm tra mã lớp đã tồn tại chưa
-  let { data: existingClass } = await supabaseClient
-    .from('classes')
-    .select('id')
-    .eq('class_code', classCode)
-    .maybeSingle();
-
-  while (existingClass) {
-    classCode = generateClassCode();
-
-    const result = await supabaseClient
+    const { data, error } = await supabaseClient
       .from('classes')
-      .select('id')
-      .eq('class_code', classCode)
-      .maybeSingle();
+      .insert({ name, class_code: classCode, teacher_id: user.id })
+      .select('id, name, class_code, created_at')
+      .single();
+    if (error) throw error;
+    if (!data?.id) throw new Error('Máy chủ chưa trả về thông tin lớp vừa tạo.');
 
-    existingClass = result.data;
+    const newClass = {
+      id: data.id,
+      name: data.name,
+      year: year || '2026–2027',
+      code: data.class_code || classCode
+    };
+
+    if (!currentAccount) currentAccount = {};
+    currentAccount.classes = Array.isArray(currentAccount.classes) ? currentAccount.classes : [];
+    currentAccount.classes = currentAccount.classes.filter(item => String(item.id) !== String(newClass.id));
+    currentAccount.classes.push(newClass);
+    currentAccount.activeClassId = newClass.id;
+    currentClass = newClass;
+
+    const accounts = getAccounts();
+    const accountIndex = accounts.findIndex(item =>
+      String(item.username || '').toLowerCase() === String(currentAccount.username || '').toLowerCase()
+    );
+    const accountToSave = {
+      ...(accountIndex >= 0 ? accounts[accountIndex] : {}),
+      ...currentAccount,
+      classes: currentAccount.classes,
+      activeClassId: newClass.id
+    };
+    if (accountIndex >= 0) accounts[accountIndex] = accountToSave;
+    else accounts.push(accountToSave);
+    saveAccounts(accounts);
+
+    const classSelect = document.getElementById('classSelect');
+    if (classSelect) {
+      classSelect.innerHTML = currentAccount.classes.map(item =>
+        '<option value="' + item.id + '"' + (String(item.id) === String(newClass.id) ? ' selected' : '') + '>🏫 ' + item.name + '</option>'
+      ).join('');
+      classSelect.value = String(newClass.id);
+    }
+    const classCodeElement = document.getElementById('classCode');
+    if (classCodeElement) classCodeElement.textContent = newClass.code;
+    const heroCode = document.getElementById('heroClassCode');
+    if (heroCode) heroCode.textContent = newClass.code;
+    const dateText = document.getElementById('dateText');
+    if (dateText) dateText.textContent = 'Mã lớp dành cho học sinh: ' + newClass.code + ' · Hãy cùng quản lý lớp ' + newClass.name + ' nhé.';
+
+    closeClassModal();
+    closeSettings();
+    try {
+      await applyAccount(currentAccount);
+    } catch (syncError) {
+      console.error('Lớp đã được tạo nhưng chưa đồng bộ lại toàn bộ dữ liệu:', syncError);
+    }
+    toast('🎉 Đã tạo lớp ' + newClass.name + ' — Mã lớp: ' + newClass.code);
+  } catch (error) {
+    console.error('Lỗi tạo lớp trên Supabase:', error);
+    toast('Không tạo được lớp: ' + (error?.message || 'Lỗi không xác định.'));
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Tạo lớp';
+    }
   }
-
-  // Lưu lớp vào Supabase
-  const { data, error } = await supabaseClient
-    .from('classes')
-    .insert({
-      name: name,
-      class_code: classCode,
-      teacher_id: user.id
-    })
-    .select()
-    .single();
-
-  if (error) {
-    console.error('Lỗi tạo lớp:', error);
-    toast('Không tạo được lớp: ' + error.message);
-    return;
-  }
-
- console.log('✅ Đã tạo lớp:', data);
-
-// Cập nhật lớp mới vào tài khoản hiện tại
-const newClass = {
-  id: data.id,
-  name: data.name,
-  year: data.year || year || '2026-2027',
-  code: data.class_code
-};
-
-currentAccount.classes = currentAccount.classes || [];
-currentAccount.classes.push(newClass);
-currentAccount.activeClassId = newClass.id;
-currentClass = newClass;
-
-// Lưu lại thông tin lớp vào localStorage để giao diện nhớ lớp
-const accounts = getAccounts();
-const accountIndex = accounts.findIndex(
-  item => item.username === currentAccount.username
-);
-
-if (accountIndex >= 0) {
-  accounts[accountIndex] = {
-    ...accounts[accountIndex],
-    classes: currentAccount.classes,
-    activeClassId: currentAccount.activeClassId
-  };
-
-  saveAccounts(accounts);
-}
-
-// Cập nhật mã lớp trên giao diện
-const classCodeElement = document.getElementById('classCode');
-if (classCodeElement) {
-  classCodeElement.textContent = newClass.code || '-----';
-}
-
-  'Mã lớp dành cho học sinh: ' +
-  newClass.code +
-  ' · Hãy cùng quản lý lớp ' +
-  newClass.name +
-  ' nhé.';
-
-closeClassModal();
-
-toast(`🎉 Đã tạo lớp ${name} — Mã lớp: ${newClass.code}`);
-
-  // Đồng bộ lại danh sách lớp, Pet, học sinh và thống kê từ Supabase.
-  // Không tải lại toàn bộ trang để tránh mất phiên đăng nhập.
-  await applyAccount(currentAccount);
-  closeClassModal();
-  toast(`🎉 Đã tạo lớp ${name} — Mã lớp: ${newClass.code}`);
 });
 
 
