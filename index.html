@@ -1695,11 +1695,11 @@ function showStatistics() {
 
 function showDashboard() {
   const main=document.getElementById('mainContent'),map=document.getElementById('classPetMapSection');
+  const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
   main.classList.remove('statistics-only','classpet-map-mode','race-mode','classpet-tasks-mode');if(map)map.hidden=true;const race=document.getElementById('classPetRaceSection');if(race)race.hidden=true;
   if(title&&main.dataset.tasksReturnTitle)title.textContent=main.dataset.tasksReturnTitle;
   if(date&&main.dataset.tasksReturnDate)date.textContent=main.dataset.tasksReturnDate;
   delete main.dataset.tasksReturnTitle;delete main.dataset.tasksReturnDate;
-  const title=document.getElementById('welcomeTitle'),date=document.getElementById('dateText');
   if(title&&(main.dataset.mapReturnTitle||main.dataset.raceReturnTitle))title.textContent=main.dataset.mapReturnTitle||main.dataset.raceReturnTitle;
   if(date&&(main.dataset.mapReturnDate||main.dataset.raceReturnDate))date.textContent=main.dataset.mapReturnDate||main.dataset.raceReturnDate;
   delete main.dataset.mapReturnTitle;delete main.dataset.mapReturnDate;delete main.dataset.raceReturnTitle;delete main.dataset.raceReturnDate;
@@ -6491,11 +6491,17 @@ let classPetMapZoom=0.68,classPetMapX=0,classPetMapY=0,classPetMapDragging=null;
 const classPetMapZoneNames={tropical:'Rừng nhiệt đới',snow:'Vùng băng tuyết',desert:'Sa mạc',meadow:'Rừng ôn đới & đồng cỏ',ocean:'Đại dương',fantasy:'Đảo thần tiên'};
 function classPetMapNavigateTo(targetId,button,mode){
  const main=document.getElementById('mainContent');
+ if(targetId==='settingsSection'){
+  document.querySelectorAll('.nav button').forEach(item=>item.classList.remove('active'));
+  if(button)button.classList.add('active');
+  if(typeof openSettings==='function')openSettings();
+  return;
+ }
  if(main?.classList.contains('classpet-map-mode')||main?.classList.contains('statistics-only')||main?.classList.contains('race-mode')||main?.classList.contains('classpet-tasks-mode'))showDashboard();
  if(mode==='statistics'){showStatistics();return;}
  if(targetId==='tasksSection'){openClassPetTasks();return;}
  const target=document.getElementById(targetId);
- if(!target){if(targetId==='settingsSection'&&typeof openSettings==='function')openSettings();return;}
+ if(!target)return;
  document.querySelectorAll('.nav button').forEach(item=>item.classList.remove('active'));
  if(button)button.classList.add('active');
  requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}));
