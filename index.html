@@ -1044,6 +1044,14 @@ body.dark-mode #studentTaskModal .student-empty{background:#252c3d;color:#dbe4f0
 .classpet-map-world .map-biome-title,
 .classpet-map-world .map-world-sign{display:none!important}
 </style>
+
+<style id="classpet-settings-modal-top-layer-fix">
+/* Keep teacher settings above pet viewer, reward wheel, mobile navigation and every other overlay. */
+#settingsModal{position:fixed!important;inset:0!important;z-index:2147483600!important;display:none;align-items:center!important;justify-content:center!important;visibility:hidden;opacity:0;pointer-events:none}
+#settingsModal.show{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#settingsModal>.settings-modal{position:relative!important;z-index:1!important;max-height:92dvh!important;overflow:auto!important;overscroll-behavior:contain}
+body.settings-modal-open{overflow:hidden!important}
+</style>
 </head>
 <body>
 <div class="app">
