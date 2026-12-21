@@ -1292,6 +1292,8 @@ body.settings-modal-open{overflow:hidden!important}
       <input class="auth-input" id="studentNameLogin" placeholder="Nhập đúng tên giáo viên đã thêm" autocomplete="name">
       <label class="auth-label" for="studentPetNameLogin">Tên Pet</label>
       <input class="auth-input" id="studentPetNameLogin" placeholder="Nhập đúng tên Pet của em">
+      <label class="auth-label" for="studentPinLogin">PIN cá nhân (6 chữ số)</label>
+      <input class="auth-input" id="studentPinLogin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="Nhập PIN được cấp">
       <label class="auth-label" for="studentClassCode">Mã lớp</label>
       <input class="auth-input class-code-input" id="studentClassCode" maxlength="5" placeholder="A7K2P" autocomplete="off">
       <div class="class-code-note">Ví dụ: A7K2P</div>
@@ -5874,17 +5876,18 @@ async function refreshStudentPortal() {
   }
 }
 
-function studentLogout() { document.getElementById('studentPortal').classList.remove('show'); document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('studentClassCode').value = ''; document.getElementById('studentNameLogin').value = ''; document.getElementById('studentPetNameLogin').value = ''; window.studentAccount = null; window.studentClassItem = null; }
+function studentLogout() { document.getElementById('studentPortal').classList.remove('show'); document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('studentClassCode').value = ''; document.getElementById('studentNameLogin').value = ''; document.getElementById('studentPetNameLogin').value = ''; document.getElementById('studentPinLogin').value = ''; window.studentAccount = null; window.studentClassItem = null; }
 async function enterStudentClass() {
   const name = document.getElementById('studentNameLogin')?.value.trim() || '';
   const petName = document.getElementById('studentPetNameLogin')?.value.trim() || '';
+  const pin = document.getElementById('studentPinLogin')?.value.trim() || '';
   const code = document.getElementById('studentClassCode')?.value.trim().toUpperCase() || '';
   const errorBox = document.getElementById('studentAuthError');
 
   if (errorBox) errorBox.textContent = '';
 
-  if (!name || !petName || !/^[A-Z0-9]{5}$/.test(code)) {
-    if (errorBox) errorBox.textContent = 'Vui lòng nhập tên học sinh, tên Pet và mã lớp gồm đúng 5 ký tự.';
+  if (!name || !petName || !/^[A-Z0-9]{5}$/.test(code) || !/^[0-9]{6}$/.test(pin)) {
+    if (errorBox) errorBox.textContent = 'Vui lòng nhập tên học sinh, tên Pet, mã lớp 5 ký tự và PIN gồm 6 chữ số.';
     return;
   }
 
@@ -5895,18 +5898,19 @@ async function enterStudentClass() {
   }
 
   try {
-    // Xác thực đồng thời mã lớp, tên học sinh và tên Pet bằng RPC bảo mật.
+    // Xác thực mã lớp, danh tính học sinh, Pet và PIN tại Supabase.
     const { data, error } = await supabaseClient.rpc(
-      'student_login_by_class_code',
+      'student_login_with_pin',
       {
         p_class_code: code,
         p_student_name: name,
-        p_pet_name: petName
+        p_pet_name: petName,
+        p_pin: pin
       }
     );
 
     if (error) {
-      console.error('Lỗi student_login_by_class_code:', error);
+      console.error('Lỗi student_login_with_pin:', error);
       if (errorBox) errorBox.textContent = 'Không thể đăng nhập học sinh: ' + error.message;
       return;
     }
@@ -5927,7 +5931,9 @@ async function enterStudentClass() {
       studentId: data.student_id,
       studentName: data.student_name,
       studentPetId: data.pet_id,
-      studentPetName: data.pet_name
+      studentPetName: data.pet_name,
+      // Token phiên chỉ giữ trong bộ nhớ trang; không ghi vào localStorage.
+      sessionToken: data.session_token
     };
 
     window.studentClassItem = studentClass;
