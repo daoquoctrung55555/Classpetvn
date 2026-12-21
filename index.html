@@ -2720,6 +2720,7 @@ function addStudentWithoutPetCard(student) {
 
   card.className = 'student-no-pet';
   card.dataset.studentId = student.id;
+  card.dataset.pinCode = String(student.pinCode || '');
 
   card.innerHTML = `
     <div class="pet-top">
@@ -2732,6 +2733,7 @@ function addStudentWithoutPetCard(student) {
     <div class="meta">
       <span>Học sinh chưa có Pet</span>
     </div>
+    <div class="teacher-student-pin" style="margin:8px 0;padding:7px 10px;border-radius:9px;background:#f1efff;color:#5144bd;font-weight:700;font-size:13px">🔐 Mã PIN: <span class="pin-value">${escapeHtml(student.pinCode || 'Chưa cấp')}</span></div>
 
     <div class="pet-stage">
       Hãy tạo một Pet mới cho học sinh này.
@@ -2935,18 +2937,20 @@ function addPetCard(
   lastFedAt = Date.now(),
   dead = false,
   id = '',
-  studentId = ''
+  studentId = '',
+  pinCode = ''
 ) {
   const pet = document.createElement('article');
   pet.className = 'pet';
  pet.dataset.id = id || (crypto.randomUUID ? crypto.randomUUID() : 'pet-' + Date.now() + '-' + Math.random().toString(36).slice(2));
 
 pet.dataset.studentId = studentId;
+  pet.dataset.pinCode = String(pinCode || '');
 
 pet.dataset.name = student + ' ' + petName;
   pet.dataset.emoji = String(emoji || '🐱').trim();
   pet.dataset.level = level;
-  pet.innerHTML = '<div class="pet-top"><div class="pet-face pet-face-thumbnail"><model-viewer class="pet-card-model" aria-hidden="true"></model-viewer><span class="pet-emoji-fallback">' + escapeHtml(emoji) + '</span></div><div class="level-badge"><span>LEVEL</span><strong> ' + level + '</strong></div><span class="badge"></span></div><h4>' + escapeHtml(student) + '</h4><div class="meta"><span>' + escapeHtml(petName) + ' · Lv.' + level + '</span><b></b></div><div class="pet-stage"></div><div class="pet-metrics"><span>❤️ Sức khỏe<b class="health-value">100</b></span><span>🍖 Độ no<b class="hunger-value">100</b></span><span>😊 Vui vẻ<b>90</b></span></div><div class="exp">EXP: <span class="exp-value">0 / ' + getLevelCost(level) + '</span></div><div class="bar"><div class="fill"></div></div>';
+  pet.innerHTML = '<div class="pet-top"><div class="pet-face pet-face-thumbnail"><model-viewer class="pet-card-model" aria-hidden="true"></model-viewer><span class="pet-emoji-fallback">' + escapeHtml(emoji) + '</span></div><div class="level-badge"><span>LEVEL</span><strong> ' + level + '</strong></div><span class="badge"></span></div><h4>' + escapeHtml(student) + '</h4><div class="meta"><span>' + escapeHtml(petName) + ' · Lv.' + level + '</span><b></b></div><div class="teacher-student-pin" style="margin:8px 0;padding:7px 10px;border-radius:9px;background:#f1efff;color:#5144bd;font-weight:700;font-size:13px">🔐 Mã PIN: <span class="pin-value">' + escapeHtml(pinCode || 'Chưa cấp') + '</span></div><div class="pet-stage"></div><div class="pet-metrics"><span>❤️ Sức khỏe<b class="health-value">100</b></span><span>🍖 Độ no<b class="hunger-value">100</b></span><span>😊 Vui vẻ<b>90</b></span></div><div class="exp">EXP: <span class="exp-value">0 / ' + getLevelCost(level) + '</span></div><div class="bar"><div class="fill"></div></div>';
   document.getElementById('pets').appendChild(pet);
   const cardFace = pet.querySelector('.pet-face');
   attachPetThumbnail(cardFace?.querySelector('model-viewer'), emoji, cardFace?.querySelector('.pet-emoji-fallback'), cardFace);
@@ -3005,7 +3009,8 @@ function exportStudentPetList() {
       const petName = isNoPet
         ? petText
         : (petText.split(' · Lv.')[0].trim() || 'Chưa có Pet');
-      return { studentName, petName };
+      const pinCode = String(card.dataset.pinCode || '').trim();
+      return { studentName, petName, pinCode };
     })
     .filter(row => row.studentName)
     .sort((a, b) => a.studentName.localeCompare(b.studentName, 'vi', {
@@ -3028,7 +3033,7 @@ function exportStudentPetList() {
 
   const studentCells = rows.map((row, index) =>
     '<tr><td class="student-cell">' + (index + 1) + '. ' + htmlCell(row.studentName) +
-    '</td><td class="pet-cell">' + (index + 1) + '. ' + htmlCell(row.petName) + '</td></tr>'
+    '</td><td class="pet-cell">' + (index + 1) + '. ' + htmlCell(row.petName) + '</td><td class="pin-cell">' + htmlCell(row.pinCode || 'Chưa cấp') + '</td></tr>'
   ).join('');
 
   const spreadsheet = '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
@@ -3039,14 +3044,16 @@ function exportStudentPetList() {
     '.info{background:#f3f4f6;font-weight:bold;border:1px solid #cbd5e1}' +
     '.student-head{background:#e8edff;color:#3c429b;border:2px solid #6675d9;font-weight:bold;text-align:center}' +
     '.pet-head{background:#e4f7ed;color:#176b49;border:2px solid #36a879;font-weight:bold;text-align:center}' +
+    '.pin-head{background:#fff4d6;color:#8a5a00;border:2px solid #e5b84b;font-weight:bold;text-align:center}' +
+    '.pin-cell{background:#fffaf0;border:2px solid #e5c879;color:#805600;font-weight:700;text-align:center;mso-number-format:"\\@"}' +
     '.student-cell{background:#f7f8ff;border:2px solid #8794e8;color:#303d91;font-weight:600}' +
     '.pet-cell{background:#f2fcf6;border:2px solid #68c49b;color:#176b49;font-weight:600}' +
     '</style></head><body><table>' +
-    '<tr><td class="info" colspan="2">Tên trường: ' + htmlCell(schoolName) + '</td></tr>' +
-    '<tr><td class="info" colspan="2">Tên giáo viên: ' + htmlCell(teacherName) + '</td></tr>' +
-    '<tr><td class="info" colspan="2">Tên lớp: ' + htmlCell(className) + '</td></tr>' +
-    '<tr><td class="info" colspan="2">Mã lớp: ' + htmlCell(classCode) + '</td></tr>' +
-    '<tr><th class="student-head">HỌC SINH</th><th class="pet-head">PET</th></tr>' +
+    '<tr><td class="info" colspan="3">Tên trường: ' + htmlCell(schoolName) + '</td></tr>' +
+    '<tr><td class="info" colspan="3">Tên giáo viên: ' + htmlCell(teacherName) + '</td></tr>' +
+    '<tr><td class="info" colspan="3">Tên lớp: ' + htmlCell(className) + '</td></tr>' +
+    '<tr><td class="info" colspan="3">Mã lớp: ' + htmlCell(classCode) + '</td></tr>' +
+    '<tr><th class="student-head">HỌC SINH</th><th class="pet-head">PET</th><th class="pin-head">MÃ PIN</th></tr>' +
     studentCells +
     '</table></body></html>';
 
@@ -3149,10 +3156,21 @@ async function loadStudents() {
       return;
     }
 
+    // PIN chi duoc tai qua RPC kiem tra quyen giao vien cua lop.
+    const { data: pinRows, error: pinError } = await supabaseClient.rpc(
+      'teacher_get_class_student_pins',
+      { p_class_id: currentClass.id }
+    );
+    if (pinError) throw pinError;
+    const pinByStudentId = new Map(
+      (pinRows || []).map(row => [String(row.student_id), String(row.pin_code || '')])
+    );
+
     // ==========================================
     // 4. GHÉP HỌC SINH VỚI ĐÚNG PET
     // ==========================================
     students.forEach(student => {
+      student.pinCode = pinByStudentId.get(String(student.id)) || '';
 
       const pet = (pets || []).find(
         item => item.student_id === student.id
@@ -3183,8 +3201,9 @@ pet.last_fed_at
   ? new Date(pet.last_fed_at).getTime()
   : Date.now(),
         pet.status === 'dead',
-pet.id,
-student.id
+        pet.id,
+        student.id,
+        student.pinCode
       );
     });
 
