@@ -5620,11 +5620,7 @@ async function spinStudentReward() {
   }
 
   try {
-    const { data, error } = await supabaseClient.rpc('student_spin_reward', {
-      p_class_code: classItem.code,
-      p_student_name: account.studentName,
-      p_pet_name: account.studentPetName
-    });
+    const { data, error } = await supabaseClient.rpc('student_spin_reward', { p_session_token: account.sessionToken });
 
     if (error) throw error;
 
@@ -5639,11 +5635,7 @@ async function spinStudentReward() {
 
     const { data: petsData, error: petsError } = await supabaseClient.rpc(
       'student_get_class_pets',
-      {
-        p_class_code: classItem.code,
-        p_student_name: account.studentName,
-        p_pet_name: account.studentPetName
-      }
+      { p_session_token: account.sessionToken }
     );
     if (petsError) throw petsError;
     if (!petsData?.success || !Array.isArray(petsData.pets)) {
@@ -5729,7 +5721,7 @@ async function studentDeleteTaskSubmission(taskId){
  const paths=[...(Array.isArray(sub.files)?sub.files:[])].map(f=>f.file_path).filter(Boolean);if(sub.file_path&&!paths.includes(sub.file_path))paths.push(sub.file_path);
  try{
   if(paths.length){const removed=await supabaseClient.storage.from('classpet-task-submissions').remove(paths);if(removed.error)throw removed.error;}
-  const result=await supabaseClient.rpc('student_delete_task_submission',{p_class_code:c.code,p_student_name:a.studentName,p_pet_name:a.studentPetName,p_task_id:taskId});
+  const result=await supabaseClient.rpc('student_delete_task_submission',{p_session_token:a.sessionToken,p_task_id:taskId});
   if(result.error)throw result.error;if(!result.data?.success)throw new Error(result.data?.message||'Không xóa được bài nộp.');
   toast('Đã xóa bài nộp. Bạn có thể nộp lại nếu chưa quá hạn.');await refreshStudentPortal();
  }catch(error){console.error('Xóa bài nộp lỗi:',error);toast('Không xóa được bài: '+(error.message||'Thử lại'));}
@@ -5744,7 +5736,7 @@ if(files.some(file=>file.size>52428800))return toast('Mỗi tệp tối đa 50 M
 const uploaded=[];
 try{
  for(const file of files){const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=c.id+'/'+taskId+'/'+a.studentPetId+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+safeName;const up=await supabaseClient.storage.from('classpet-task-submissions').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(up.error)throw up.error;uploaded.push({file_path:path,file_name:file.name,file_mime:file.type||null});}
- const result=await supabaseClient.rpc('student_append_task_submission',{p_class_code:c.code,p_student_name:a.studentName,p_pet_name:a.studentPetName,p_task_id:taskId,p_answer_text:txt,p_files:uploaded});
+ const result=await supabaseClient.rpc('student_append_task_submission',{p_session_token:a.sessionToken,p_task_id:taskId,p_answer_text:txt,p_files:uploaded});
  if(result.error)throw result.error;if(!result.data?.success)throw new Error(result.data?.message||'Nộp bổ sung lỗi.');
  toast('Đã bổ sung bài nộp. Bài cũ được giữ nguyên.');await refreshStudentPortal();
 }catch(error){if(uploaded.length){const cleanup=await supabaseClient.storage.from('classpet-task-submissions').remove(uploaded.map(x=>x.file_path));if(cleanup.error)console.warn('Không dọn được tệp upload chưa ghi nhận:',cleanup.error);}console.error('Nộp bài lỗi:',error);toast('Nộp bài lỗi: '+(error.message||'Thử lại'));}
@@ -5919,16 +5911,8 @@ async function refreshStudentPortal() {
 
   try {
     const [petsResult, tasksResult] = await Promise.all([
-      supabaseClient.rpc('student_get_class_pets', {
-        p_class_code: classItem.code,
-        p_student_name: account.studentName,
-        p_pet_name: account.studentPetName
-      }),
-      supabaseClient.rpc('student_get_class_tasks', {
-        p_class_code: classItem.code,
-        p_student_name: account.studentName,
-        p_pet_name: account.studentPetName
-      })
+      supabaseClient.rpc('student_get_class_pets', { p_session_token: account.sessionToken }),
+      supabaseClient.rpc('student_get_class_tasks', { p_session_token: account.sessionToken })
     ]);
 
     if (petsResult.error) throw petsResult.error;
@@ -5953,7 +5937,7 @@ async function refreshStudentPortal() {
 
     let savedSubmissions=[];
     try {
-      const submissionsResult=await supabaseClient.rpc('student_get_task_submissions',{p_class_code:classItem.code,p_student_name:account.studentName,p_pet_name:account.studentPetName});
+      const submissionsResult=await supabaseClient.rpc('student_get_task_submissions',{p_session_token:account.sessionToken});
       if(submissionsResult.error)throw submissionsResult.error;
       if(submissionsResult.data?.success&&Array.isArray(submissionsResult.data.submissions))savedSubmissions=submissionsResult.data.submissions;
     } catch(submissionLoadError) {
@@ -6041,11 +6025,7 @@ async function enterStudentClass() {
     // Lấy danh sách Pet toàn lớp sau khi xác thực học sinh thành công.
     const { data: classPetsData, error: classPetsError } = await supabaseClient.rpc(
       'student_get_class_pets',
-      {
-        p_class_code: code,
-        p_student_name: name,
-        p_pet_name: petName
-      }
+      { p_session_token: studentAccount.sessionToken }
     );
 
     if (classPetsError) {
@@ -6073,11 +6053,7 @@ async function enterStudentClass() {
     // Tải nhiệm vụ của lớp và trạng thái hoàn thành riêng của Pet đang đăng nhập.
     const { data: classTasksData, error: classTasksError } = await supabaseClient.rpc(
       'student_get_class_tasks',
-      {
-        p_class_code: code,
-        p_student_name: name,
-        p_pet_name: petName
-      }
+      { p_session_token: studentAccount.sessionToken }
     );
 
     if (classTasksError) {
@@ -6093,7 +6069,7 @@ async function enterStudentClass() {
 
     let savedSubmissions=[];
     try {
-      const { data: submissionData, error: submissionError } = await supabaseClient.rpc('student_get_task_submissions', { p_class_code:code,p_student_name:name,p_pet_name:petName });
+      const { data: submissionData, error: submissionError } = await supabaseClient.rpc('student_get_task_submissions', { p_session_token: studentAccount.sessionToken });
       if(submissionError)throw submissionError;
       if(submissionData?.success&&Array.isArray(submissionData.submissions))savedSubmissions=submissionData.submissions;
     } catch(submissionLoadError) {
