@@ -2740,6 +2740,18 @@ function addStudentWithoutPetCard(student) {
     </div>
   `;
 
+  const pinBox = card.querySelector('.teacher-student-pin');
+  const resetPinButton = document.createElement('button');
+  resetPinButton.type = 'button';
+  resetPinButton.className = 'pet-action';
+  resetPinButton.textContent = '↻ Đổi PIN';
+  resetPinButton.style.cssText = 'margin-left:6px;padding:5px 8px;font-size:10px';
+  resetPinButton.addEventListener('click', event => {
+    event.stopPropagation();
+    resetStudentPinForTeacher(card.dataset.studentId);
+  });
+  pinBox?.appendChild(resetPinButton);
+
   // Nút tạo Pet
   const createButton = document.createElement('button');
   createButton.type = 'button';
@@ -2951,6 +2963,17 @@ pet.dataset.name = student + ' ' + petName;
   pet.dataset.emoji = String(emoji || '🐱').trim();
   pet.dataset.level = level;
   pet.innerHTML = '<div class="pet-top"><div class="pet-face pet-face-thumbnail"><model-viewer class="pet-card-model" aria-hidden="true"></model-viewer><span class="pet-emoji-fallback">' + escapeHtml(emoji) + '</span></div><div class="level-badge"><span>LEVEL</span><strong> ' + level + '</strong></div><span class="badge"></span></div><h4>' + escapeHtml(student) + '</h4><div class="meta"><span>' + escapeHtml(petName) + ' · Lv.' + level + '</span><b></b></div><div class="teacher-student-pin" style="margin:8px 0;padding:7px 10px;border-radius:9px;background:#f1efff;color:#5144bd;font-weight:700;font-size:13px">🔐 Mã PIN: <span class="pin-value">' + escapeHtml(pinCode || 'Chưa cấp') + '</span></div><div class="pet-stage"></div><div class="pet-metrics"><span>❤️ Sức khỏe<b class="health-value">100</b></span><span>🍖 Độ no<b class="hunger-value">100</b></span><span>😊 Vui vẻ<b>90</b></span></div><div class="exp">EXP: <span class="exp-value">0 / ' + getLevelCost(level) + '</span></div><div class="bar"><div class="fill"></div></div>';
+  const pinBox = pet.querySelector('.teacher-student-pin');
+  const resetPinButton = document.createElement('button');
+  resetPinButton.type = 'button';
+  resetPinButton.className = 'pet-action';
+  resetPinButton.textContent = '↻ Đổi PIN';
+  resetPinButton.style.cssText = 'margin-left:6px;padding:5px 8px;font-size:10px';
+  resetPinButton.addEventListener('click', event => {
+    event.stopPropagation();
+    resetStudentPinForTeacher(pet.dataset.studentId);
+  });
+  pinBox?.appendChild(resetPinButton);
   document.getElementById('pets').appendChild(pet);
   const cardFace = pet.querySelector('.pet-face');
   attachPetThumbnail(cardFace?.querySelector('model-viewer'), emoji, cardFace?.querySelector('.pet-emoji-fallback'), cardFace);
@@ -5343,6 +5366,45 @@ async function feedAll() {
 const petModal = document.getElementById('petModal');
 let selectedPet = null;
 
+async function resetStudentPinForTeacher(studentId) {
+  if (!studentId || !currentClass?.id) {
+    toast('Không xác định được học sinh hoặc lớp.');
+    return;
+  }
+  if (!confirm('Bạn có chắc muốn tạo mã PIN mới cho học sinh này? Mã PIN cũ sẽ không còn sử dụng được.')) return;
+  try {
+    const { data, error } = await supabaseClient.rpc('teacher_reset_student_pin', {
+      p_student_id: studentId
+    });
+    if (error) throw error;
+    if (data?.success === false) throw new Error(data.message || 'Không thể đổi mã PIN.');
+
+    const { data: pinRows, error: pinError } = await supabaseClient.rpc(
+      'teacher_get_class_student_pins',
+      { p_class_id: currentClass.id }
+    );
+    if (pinError) throw pinError;
+    const row = (pinRows || []).find(item => String(item.student_id) === String(studentId));
+    if (!row?.pin_code) throw new Error('Đã đổi PIN nhưng chưa đọc được mã mới.');
+
+    const newPin = String(row.pin_code);
+    document.querySelectorAll('[data-student-id]').forEach(card => {
+      if (String(card.dataset.studentId) !== String(studentId)) return;
+      card.dataset.pinCode = newPin;
+      const value = card.querySelector('.pin-value');
+      if (value) value.textContent = newPin;
+    });
+    const modalPin = document.getElementById('petModalPin');
+    if (selectedPet && String(selectedPet.dataset.studentId) === String(studentId) && modalPin) {
+      modalPin.textContent = '🔐 Mã PIN: ' + newPin;
+    }
+    toast('Đã tạo mã PIN mới: ' + newPin);
+  } catch (error) {
+    console.error('Lỗi đổi mã PIN:', error);
+    toast(error.message || 'Không thể đổi mã PIN.');
+  }
+}
+
 function openPetModal(pet) {
   selectedPet = pet;
   const student = pet.querySelector('h4').textContent;
@@ -5356,7 +5418,23 @@ function openPetModal(pet) {
   document.getElementById('petModalTitle').textContent = '🐾 ' + petName;
   document.getElementById('petModalStudent').textContent = '👤 Học sinh: ' + student + ' · Lv.' + level;
   const pinElement = document.getElementById('petModalPin');
-  if (pinElement) pinElement.textContent = '🔐 Mã PIN: ' + (pet.dataset.pinCode || 'Chưa cấp');
+  if (pinElement) {
+    pinElement.textContent = '🔐 Mã PIN: ' + (pet.dataset.pinCode || 'Chưa cấp');
+    let resetButton = document.getElementById('petModalResetPin');
+    if (!resetButton) {
+      resetButton = document.createElement('button');
+      resetButton.id = 'petModalResetPin';
+      resetButton.type = 'button';
+      resetButton.className = 'pet-action';
+      resetButton.style.cssText = 'margin-left:8px;padding:5px 8px;font-size:11px';
+      resetButton.textContent = '↻ Đổi PIN';
+      pinElement.appendChild(resetButton);
+    }
+    resetButton.onclick = event => {
+      event.stopPropagation();
+      resetStudentPinForTeacher(pet.dataset.studentId);
+    };
+  }
   document.getElementById('petModalStage').textContent = stage;
   
   const petEmoji = pet.dataset.emoji || pet.querySelector('.pet-face .pet-emoji-fallback')?.textContent?.trim() || '🐱';
