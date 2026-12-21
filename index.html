@@ -1448,9 +1448,9 @@ body.settings-modal-open{overflow:hidden!important}
   <div class="modal pet-detail-modal">
     <div class="pet-profile">
       <div><div class="profile-pet-face" id="profilePetFace"><model-viewer id="profilePetModel" camera-controls auto-rotate rotation-per-second="10deg" shadow-intensity="0.55" shadow-softness="1" exposure="1.22" environment-image="neutral" autoplay animation-name="*" interaction-prompt="none" aria-label="Mô hình thú cưng 3D"></model-viewer><span class="pet-emoji-fallback" id="profilePetEmoji">🐱</span></div><div class="profile-view-actions"><button class="pet-expand-btn" type="button" onclick="openPetViewer()">⛶ Ngắm thú cưng toàn màn hình</button></div></div>
-      <div><h3 id="petModalTitle">Thông tin pet</h3><p id="petModalStudent"></p><p id="petModalStage"></p><div class="profile-stats"><span>❤️ Sức khỏe<b id="profileHealth">100</b></span><span>🍖 Độ no<b id="profileHunger">100</b></span><span>😊 Hạnh phúc<b id="profileHappiness">90</b></span></div><p id="petModalLastFed"></p></div>
+      <div><h3 id="petModalTitle">Thông tin pet</h3><p id="petModalStudent"></p><p id="petModalPin" class="teacher-student-pin" style="margin:8px 0;padding:7px 10px;border-radius:9px;background:#f1efff;color:#5144bd;font-weight:700;font-size:13px">🔐 Mã PIN: Chưa cấp</p><p id="petModalStage"></p><div class="profile-stats"><span>❤️ Sức khỏe<b id="profileHealth">100</b></span><span>🍖 Độ no<b id="profileHunger">100</b></span><span>😊 Hạnh phúc<b id="profileHappiness">90</b></span></div><p id="petModalLastFed"></p></div>
     </div>
-    <p class="pet-3d-credit" id="pet3DStatus" role="status" aria-live="polite">Đang chuẩn bị mô hình 3D…</p><p class="pet-3d-credit">Mô hình 3D miễn phí từ <a href="https://shuriken.studio/kits/pets" target="_blank" rel="noopener">Shuriken Studio</a>. Kéo để xoay, dùng cuộn chuột để phóng to.</p><div class="bar"><div class="fill" id="profileExpBar"></div></div><p id="petModalExp"></p><div class="profile-timeline" id="petModalHistory">Chưa có lịch sử phát triển.</div>
+    <div class="bar"><div class="fill" id="profileExpBar"></div></div><p id="petModalExp"></p><div class="profile-timeline" id="petModalHistory">Chưa có lịch sử phát triển.</div>
     <div class="modal-actions"><button class="cancel" type="button" onclick="closePetModal()">Đóng</button><button class="feedall" id="petModalFeedButton" type="button" onclick="feedSelectedPet()">🍖 Cho ăn +10%</button></div>
   </div>
 </div>
@@ -5355,6 +5355,8 @@ function openPetModal(pet) {
   const history = pet.dataset.lastFedAt ? '🍖 Lần chăm sóc gần nhất: ' + lastFed + '<br>⭐ EXP hiện tại: ' + exp + ' / ' + getLevelCost(level) : 'Chưa có lịch sử chăm sóc.';
   document.getElementById('petModalTitle').textContent = '🐾 ' + petName;
   document.getElementById('petModalStudent').textContent = '👤 Học sinh: ' + student + ' · Lv.' + level;
+  const pinElement = document.getElementById('petModalPin');
+  if (pinElement) pinElement.textContent = '🔐 Mã PIN: ' + (pet.dataset.pinCode || 'Chưa cấp');
   document.getElementById('petModalStage').textContent = stage;
   
   const petEmoji = pet.dataset.emoji || pet.querySelector('.pet-face .pet-emoji-fallback')?.textContent?.trim() || '🐱';
